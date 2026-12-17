@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FEF7FF">
+<title>Nama Aplikasi</title>
+<script src="theme.js"></script>
+<link rel="stylesheet" href="m3e.css">
+<style>
+  /* CSS khusus proyek di sini. Pakai token: var(--md-color-...), var(--md-space-...), var(--md-shape-...). */
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="appbar">
+    <div class="bar">
+      <div class="ttl t-tl emph">Nama Aplikasi</div>
+      <button type="button" class="ib sl" data-m3e-theme aria-label="Ganti tema"><svg class="ic" aria-hidden="true"><use href="#i-dark_mode"/></svg></button>
+    </div>
+  </header>
+
+  <main class="page">
+    <section id="v-beranda" class="col">
+      <div class="empty">
+        <div class="art"><svg data-shape="SoftBurst"></svg><svg class="ic" aria-hidden="true"><use href="#i-inbox"/></svg></div>
+        <h1 class="t-hs emph">Belum ada apa-apa</h1>
+        <p class="t-bm muted">Tulis di sini langkah pertama yang bisa dilakukan pengguna.</p>
+      </div>
+    </section>
+    <section id="v-riwayat" class="col" hidden>
+      <h2 class="t-tm emph">Riwayat</h2>
+    </section>
+  </main>
+
+  <button type="button" class="xfab sl fab-fixed"><svg class="ic" aria-hidden="true"><use href="#i-add"/></svg>Tambah</button>
+
+  <nav class="appnav" data-group="aria-current" aria-label="Utama">
+    <button type="button" class="nav-i" aria-current="page" aria-controls="v-beranda">
+      <span class="ind"><svg class="ic off" aria-hidden="true"><use href="#i-home"/></svg><svg class="ic on" aria-hidden="true"><use href="#i-home-fill"/></svg></span>Beranda
+    </button>
+    <button type="button" class="nav-i" aria-controls="v-riwayat">
+      <span class="ind"><svg class="ic off" aria-hidden="true"><use href="#i-history"/></svg><svg class="ic on" aria-hidden="true"><use href="#i-history-fill"/></svg></span>Riwayat
+    </button>
+  </nav>
+</div>
+
+<script src="shapes.js"></script>
+<script src="icons.js"></script>
+<script src="m3e.js"></script>
+<script>
+  // logika proyek di sini
+</script>
+</body>
+</html>

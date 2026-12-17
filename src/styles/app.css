@@ -1,0 +1,106 @@
+/* Gaya khusus morethantyping. Warna dan bentuk memakai token --md-* dari m3e.css. */
+
+:root {
+  --typing-size: 32px;
+  --typing-line: 1.7;
+  --mono: 'Roboto Mono', ui-monospace, monospace;
+}
+
+.lab { gap: 24px; padding-top: 8px; }
+
+/* Area ketik */
+.typing-wrap { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.typing {
+  position: relative;
+  width: 100%;
+  max-width: 960px;
+  padding: 24px 16px;
+  border-radius: var(--md-shape-large, 16px);
+  outline: none;
+  cursor: text;
+}
+.typing:focus-visible { box-shadow: 0 0 0 3px var(--md-color-primary); }
+
+.typing-viewport {
+  height: calc(var(--typing-size) * var(--typing-line) * 3);
+  overflow: hidden;
+  transition: filter 0.2s, opacity 0.2s;
+}
+.typing-flow {
+  position: relative;
+  font: 400 var(--typing-size) / var(--typing-line) var(--mono);
+  color: var(--md-color-on-surface-variant);
+  transition: transform 0.15s;
+}
+.word { display: inline-block; white-space: pre; }
+
+.ch { border-radius: 4px; }
+.ch-correct { color: var(--md-color-on-surface); font-weight: 500; }
+.ch-wrong,
+.ch-extra {
+  background: var(--md-color-error-container);
+  color: var(--md-color-on-error-container);
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 6px;
+}
+.ch-missed {
+  text-decoration: underline;
+  text-decoration-color: var(--md-color-error);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 6px;
+}
+.caret { position: relative; }
+.caret::before {
+  content: '';
+  position: absolute;
+  left: -1px;
+  top: 12%;
+  bottom: 12%;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--md-color-primary);
+  animation: blink 1.1s steps(1) infinite;
+}
+@keyframes blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .caret::before { animation: none; } }
+
+/* Saat area tidak difokus: teks diburamkan dan ada ajakan */
+.typing-hint {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  color: var(--md-color-on-surface);
+}
+.typing:not(:focus) .typing-viewport { filter: blur(4px); opacity: 0.5; }
+.typing:not(:focus) .typing-hint { display: flex; }
+
+/* Tempat peringatan: tinggi tetap supaya tata letak tidak bergeser */
+.typing-notice { min-height: 44px; display: flex; align-items: center; justify-content: center; }
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: 999px;
+}
+.pill.warn { background: var(--md-color-error-container); color: var(--md-color-on-error-container); }
+
+/* Hasil */
+.result { gap: 16px; }
+.result-grid { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 16px; }
+.result-grid .card { display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; }
+.keycap {
+  min-width: 40px;
+  height: 40px;
+  padding: 0 10px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--md-color-surface-container-highest);
+  color: var(--md-color-on-surface);
+  font: 500 16px var(--md-font);
+}

@@ -1,0 +1,12 @@
+{
+  "id": "t1-01",
+  "stage": 1,
+  "title": "F, J, spasi",
+  "newKeys": ["f", "j", " "],
+  "drills": [
+    "fff jjj fjf jfj",
+    "fj jf ffj jjf fjj",
+    "jjf ffj fjj jff fff jjj",
+    "ff jj fj jf fjf jfj jjf fjf"
+  ]
+}
