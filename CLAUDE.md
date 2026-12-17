@@ -20,10 +20,14 @@ Aplikasi web latihan mengetik 10 jari untuk keyboard laptop QWERTY US.
 - Teks latihan memakai Roboto Mono dari paket `@fontsource/roboto-mono` (tanpa Google Fonts, sesuai aturan tanpa pelacak).
 
 ## Struktur
-- `src/engine/`: mesin ketik murni (tanpa React): `typing.ts` (aksi), `metrics.ts` (WPM, akurasi, konsistensi), `keyboard.ts` (acara keyboard ke aksi), `layout.ts` (tampilan per karakter).
-- `src/components/`: `TypingArea` (area ketik), `ResultPanel` (hasil).
-- `src/App.tsx`: layar uji tahap 1. Akan diganti layar Beranda, Latihan, dan Tes cepat di tahap berikutnya.
-- `src/data/`: materi dalam JSON dan daftar kata.
+- `src/engine/`: mesin ketik murni (tanpa React): `typing.ts` (aksi), `metrics.ts` (WPM, akurasi, konsistensi), `keyboard.ts` (acara keyboard ke aksi), `layout.ts` (tampilan per karakter), `scoring.ts` (syarat lulus 90%, bintang).
+- `src/keyboard/usLayout.ts`: keyboard QWERTY US, peta jari, dan pencarian tombol untuk karakter.
+- `src/store/`: `progress.ts` (bentuk data, simpan dan muat localStorage di kunci `morethantyping:progress`, catat hasil), `unlock.ts` (pelajaran terbuka dan saat ini).
+- `src/data/`: `curriculum.json` (materi, tambah pelajaran cukup di sini), `curriculum.ts`, `words.ts`. Tes kurikulum memeriksa tiap pelajaran hanya memakai tombol yang sudah dipelajari.
+- `src/components/`: `TypingArea`, `Keyboard`, `FingerGuide`, `ResultPanel`.
+- `src/screens/`: `Home`, `Intro`, `Lesson`, `Result`, `Settings`. Navigasi dikelola state `route` di `App.tsx` (tanpa router).
+- Tema dipasang lewat `M3E.setTheme` (`src/theme.ts`); pilihannya juga disimpan di `progress.settings.theme`.
 
 ## Status tahapan
-- Tahap 1 (mesin ketik): selesai, menunggu dicek.
+- Tahap 1 (mesin ketik): selesai.
+- Tahap 2 (belajar dasar): selesai, menunggu dicek. Rail baru berisi Beranda dan Pengaturan; Tes cepat dan Progres menyusul di tahap 3 dan 4.

@@ -1,136 +1,154 @@
-import { useEffect, useReducer, useRef, useState } from 'react';
-import { TypingArea } from './components/TypingArea';
-import { ResultPanel } from './components/ResultPanel';
-import { applyAction, createLesson, createTest, tick } from './engine/typing';
-import { computeResult } from './engine/metrics';
-import type { TypingAction, TypingState } from './engine/types';
-import { randomWords } from './data/words';
-import lesson from './data/lessons/t1-01.json';
-import type { Lesson } from './data/types';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Home } from './screens/Home';
+import { Intro } from './screens/Intro';
+import { LessonScreen } from './screens/Lesson';
+import { ResultScreen } from './screens/Result';
+import { SettingsScreen } from './screens/Settings';
+import { findLesson, nextLesson } from './data/curriculum';
+import { isPassed } from './engine/scoring';
+import type { Result } from './engine/types';
+import { loadProgress, recordLesson, saveProgress, type Progress, type ThemeSetting } from './store/progress';
+import { currentLesson, isUnlocked } from './store/unlock';
+import { applyTheme } from './theme';
 
-/*
- * Layar uji mesin ketik (tahap 1). Hanya untuk memeriksa mesin: pilihan di bawah akan diganti
- * layar Latihan (tahap 2) dan Tes cepat (tahap 4).
- */
-type Preset = 'lesson' | 'words' | 'time';
+type Route =
+  | { name: 'home' }
+  | { name: 'settings' }
+  | { name: 'intro' }
+  | { name: 'lesson'; id: string; run: number }
+  | { name: 'result'; id: string; result: Result; passed: boolean };
 
-const PRESETS: { id: Preset; label: string }[] = [
-  { id: 'lesson', label: 'Pelajaran contoh' },
-  { id: 'words', label: 'Tes 25 kata' },
-  { id: 'time', label: 'Tes 30 detik' },
-];
-
-const TIME_SECONDS = 30;
-
-function makeState(p: Preset): TypingState {
-  if (p === 'lesson') return createLesson((lesson as Lesson).drills.join(' '));
-  if (p === 'words') return createTest(randomWords(25), { kind: 'words' });
-  return createTest(randomWords(TIME_SECONDS * 5), { kind: 'time', seconds: TIME_SECONDS });
-}
-
-type Act =
-  | { t: 'action'; action: TypingAction; now: number }
-  | { t: 'tick'; now: number }
-  | { t: 'new'; state: TypingState };
-
-function reducer(s: TypingState, a: Act): TypingState {
-  if (a.t === 'action') return applyAction(s, a.action, a.now);
-  if (a.t === 'tick') return tick(s, a.now);
-  return a.state;
-}
-
-/** Jam yang berdetak selama tes berwaktu berjalan. */
-function useNow(active: boolean): number {
-  const [now, setNow] = useState(() => performance.now());
-  useEffect(() => {
-    if (!active) return;
-    const id = setInterval(() => setNow(performance.now()), 200);
-    return () => clearInterval(id);
-  }, [active]);
-  return now;
-}
-
-function progressText(s: TypingState, now: number): string {
-  if (s.mode === 'lesson') return `Karakter ${s.cursor} dari ${s.text.length}`;
-  if (s.limit.kind === 'time') {
-    const used = s.startedAt === null ? 0 : (now - s.startedAt) / 1000;
-    return `${Math.max(0, Math.ceil(s.limit.seconds - used))} detik tersisa`;
-  }
-  return `Kata ${Math.min(s.current + 1, s.words.length)} dari ${s.words.length}`;
+/** Layar dengan menu samping (rail). Latihan dan pengenalan memakai app bar sendiri. */
+function Rail({ route, go }: { route: Route['name']; go: (r: Route) => void }) {
+  const items = [
+    { name: 'home' as const, label: 'Beranda', icon: 'home' },
+    { name: 'settings' as const, label: 'Pengaturan', icon: 'settings' },
+  ];
+  // Layar hasil adalah bagian dari alur Beranda.
+  const active = route === 'result' ? 'home' : route;
+  return (
+    <nav className="appnav" aria-label="Utama">
+      <div className="rail-brand t-tl emph" title="morethantyping" aria-hidden="true">mtt</div>
+      {items.map((it) => (
+        <button
+          key={it.name}
+          type="button"
+          className="nav-i"
+          aria-current={active === it.name ? 'page' : undefined}
+          onClick={() => go({ name: it.name })}
+        >
+          <span className="ind">
+            <svg className="ic off" aria-hidden="true"><use href={`#i-${it.icon}`} /></svg>
+            <svg className="ic on" aria-hidden="true"><use href={`#i-${it.icon}-fill`} /></svg>
+          </span>
+          {it.label}
+        </button>
+      ))}
+    </nav>
+  );
 }
 
 export default function App() {
-  const [preset, setPreset] = useState<Preset>('lesson');
-  const [state, dispatch] = useReducer(reducer, 'lesson' as Preset, makeState);
-  const [run, setRun] = useState(0);
-  const areaRef = useRef<HTMLDivElement>(null);
+  const [progress, setProgress] = useState<Progress>(() => loadProgress());
+  const [route, setRoute] = useState<Route>({ name: 'home' });
+  const firstSave = useRef(true);
+  const warned = useRef(false);
 
-  const timed = state.status === 'running' && state.limit.kind === 'time';
-  const now = useNow(timed);
+  // Terapkan tema tersimpan, lalu simpan setiap perubahan progres (FR-5.1).
   useEffect(() => {
-    if (timed) dispatch({ t: 'tick', now });
-  }, [timed, now]);
-
-  // Fokuskan area ketik saat dibuka dan setiap kali latihan dimulai ulang.
+    applyTheme(progress.settings.theme);
+  }, []);
   useEffect(() => {
-    areaRef.current?.focus();
-  }, [run]);
+    if (firstSave.current) {
+      firstSave.current = false;
+      return;
+    }
+    if (!saveProgress(progress) && !warned.current) {
+      warned.current = true;
+      window.M3E?.snackbar('Progres tidak bisa disimpan di browser ini.');
+    }
+  }, [progress]);
 
-  function start(p: Preset) {
-    setPreset(p);
-    setRun((n) => n + 1);
-    dispatch({ t: 'new', state: makeState(p) });
+  const startLesson = useCallback(
+    (id: string) => {
+      if (!isUnlocked(progress, id)) return;
+      setRoute(progress.introSeen ? { name: 'lesson', id, run: 0 } : { name: 'intro' });
+    },
+    [progress],
+  );
+
+  function startFromIntro() {
+    setProgress((p) => ({ ...p, introSeen: true }));
+    const target = currentLesson(progress);
+    setRoute(target ? { name: 'lesson', id: target.id, run: 0 } : { name: 'home' });
   }
 
-  const finished = state.status === 'finished';
+  function setTheme(theme: ThemeSetting) {
+    setProgress((p) => ({ ...p, settings: { ...p.settings, theme } }));
+    applyTheme(theme);
+  }
+
+  const finishLesson = useCallback((id: string, result: Result) => {
+    const date = new Date();
+    setProgress((p) => recordLesson(p, id, result, date));
+    setRoute({ name: 'result', id, result, passed: isPassed(result.accuracy) });
+  }, []);
+
+  let screen;
+  let rail = true;
+  switch (route.name) {
+    case 'home':
+      screen = <Home progress={progress} onStart={startLesson} onGuide={() => setRoute({ name: 'intro' })} />;
+      break;
+    case 'settings':
+      screen = <SettingsScreen settings={progress.settings} onTheme={setTheme} />;
+      break;
+    case 'intro':
+      rail = false;
+      screen = <Intro onBack={() => setRoute({ name: 'home' })} onStart={startFromIntro} />;
+      break;
+    case 'lesson': {
+      rail = false;
+      const lesson = findLesson(route.id);
+      screen = lesson ? (
+        <LessonScreen
+          key={`${route.id}-${route.run}`}
+          lesson={lesson}
+          onBack={() => setRoute({ name: 'home' })}
+          onFinish={(result) => finishLesson(route.id, result)}
+        />
+      ) : null;
+      break;
+    }
+    case 'result': {
+      const lesson = findLesson(route.id);
+      const next = nextLesson(route.id);
+      screen = lesson ? (
+        <ResultScreen
+          lesson={lesson}
+          result={route.result}
+          passed={route.passed}
+          hasNext={next !== undefined}
+          onNext={() => (next ? startLesson(next.id) : setRoute({ name: 'home' }))}
+          onRetry={() => setRoute({ name: 'lesson', id: route.id, run: Date.now() })}
+        />
+      ) : null;
+      break;
+    }
+  }
 
   return (
-    <div className="app">
-      <header className="appbar">
-        <div className="bar">
-          <div className="ttl t-tl emph">morethantyping</div>
-          <button type="button" className="ib sl" data-m3e-theme aria-label="Ganti tema">
-            <svg className="ic" aria-hidden="true"><use href="#i-dark_mode" /></svg>
-          </button>
-        </div>
-      </header>
-
-      <main className="page wide">
-        <section className="col lab">
-          <div className="row between">
-            <div className="conn" role="group" aria-label="Contoh latihan">
-              {PRESETS.map((p) => (
-                <button
-                  key={p.id}
-                  type="button"
-                  className="sl"
-                  aria-pressed={preset === p.id}
-                  onClick={() => start(p.id)}
-                >
-                  {p.label}
-                </button>
-              ))}
-            </div>
-            <button type="button" className="btn sl tonal" onClick={() => start(preset)}>
-              <svg className="ic ic20" aria-hidden="true"><use href="#i-replay" /></svg>
-              Ulangi
-            </button>
-          </div>
-
-          {finished ? (
-            <ResultPanel result={computeResult(state)} />
-          ) : (
-            <>
-              <div className="t-ll muted tnum" aria-live="off">{progressText(state, now)}</div>
-              <TypingArea
-                state={state}
-                areaRef={areaRef}
-                onAction={(action, t) => dispatch({ t: 'action', action, now: t })}
-              />
-            </>
-          )}
-        </section>
-      </main>
-    </div>
+    <>
+      <div className="app">
+        {rail && <Rail route={route.name} go={setRoute} />}
+        {screen}
+      </div>
+      <div className="too-small" role="alert">
+        <h1 className="t-hs emph">Layar terlalu kecil</h1>
+        <p className="t-bl">
+          morethantyping memerlukan laptop dengan keyboard fisik dan layar selebar minimal 1024 piksel. Buka di laptop untuk mulai berlatih.
+        </p>
+      </div>
+    </>
   );
 }

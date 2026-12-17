@@ -23,6 +23,8 @@ export function toAction(e: KeyLike): TypingAction | null {
   if (e.ctrlKey || e.metaKey || e.altKey) return null;
   // Tombol yang ditahan tidak boleh menambah tekanan berulang.
   if (e.repeat) return null;
+  // Enter menjadi karakter baris baru (dipakai pelajaran Z dan Enter).
+  if (e.key === 'Enter') return { type: 'char', char: '\n' };
   if (e.key.length === 1) return { type: 'char', char: e.key };
   return null;
 }

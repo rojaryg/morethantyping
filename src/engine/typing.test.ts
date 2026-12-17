@@ -201,3 +201,26 @@ describe('tes berwaktu', () => {
     expect(computeResult(s).elapsedMs).toBe(1000);
   });
 });
+
+describe('Enter dalam pelajaran', () => {
+  it('Enter adalah karakter baris baru yang harus ditekan, digambar sebagai panah dengan baris baru', () => {
+    let s = createLesson('za\nzo');
+    s = type(s, 'za');
+    expect(s.cursor).toBe(2);
+    s = type(s, 'x');
+    expect(s.flagged).toBe(true);
+    const view = buildView(s);
+    expect(view.map((w) => w.chars.map((c) => c.ch).join(''))).toEqual(['za\u21B5', 'zo']);
+    expect(view[0].breakAfter).toBe(true);
+    expect(view[0].chars[2].status).toBe('wrong');
+    s = type(s, '\nzo');
+    expect(s.status).toBe('finished');
+  });
+
+  it('Enter diabaikan di tes', () => {
+    let s = createTest(['ab'], { kind: 'words' });
+    s = type(s, '\n');
+    expect(s.status).toBe('idle');
+    expect(s.presses).toBe(0);
+  });
+});

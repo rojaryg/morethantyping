@@ -4,17 +4,141 @@
   --typing-size: 32px;
   --typing-line: 1.7;
   --mono: 'Roboto Mono', ui-monospace, monospace;
+
+  /* Enam warna jari (PRD bagian 9), terang */
+  --f-pinky: #D3E3FD;
+  --f-ring: #FFDCC2;
+  --f-middle: #C4EED0;
+  --f-indexL: #FFE08C;
+  --f-indexR: #FFD8E4;
+  --f-thumb: #DDE4E3;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --f-pinky: #173A66;
+    --f-ring: #66380F;
+    --f-middle: #145236;
+    --f-indexL: #5C4A00;
+    --f-indexR: #6B2442;
+    --f-thumb: #394443;
+  }
+}
+:root[data-theme="dark"] {
+  --f-pinky: #173A66;
+  --f-ring: #66380F;
+  --f-middle: #145236;
+  --f-indexL: #5C4A00;
+  --f-indexR: #6B2442;
+  --f-thumb: #394443;
 }
 
-.lab { gap: 24px; padding-top: 8px; }
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Layar terlalu kecil (di bawah 1024px) */
+.too-small { display: none; }
+@media (max-width: 1023px) {
+  .app { display: none; }
+  .too-small {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 12px;
+    min-height: 100dvh;
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 24px;
+  }
+}
+
+/* Rail */
+.rail-brand { margin-bottom: 24px; color: var(--md-color-primary); text-align: center; }
+
+/* Keyboard di layar */
+.kb-wrap {
+  --kb-u: min(58px, calc((100vw - 48px) / 15));
+  --kb-gap: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+.kb { display: flex; flex-direction: column; gap: var(--kb-gap); }
+.kb-row { display: flex; gap: var(--kb-gap); }
+.key {
+  --f: var(--md-color-surface-container-high);
+  box-sizing: border-box;
+  height: 44px;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font: 500 15px var(--md-font);
+  background: var(--f);
+  color: var(--md-color-on-surface);
+  transition: background-color 0.15s, color 0.15s;
+}
+[data-finger='pinky'] { --f: var(--f-pinky); }
+[data-finger='ring'] { --f: var(--f-ring); }
+[data-finger='middle'] { --f: var(--f-middle); }
+[data-finger='indexL'] { --f: var(--f-indexL); }
+[data-finger='indexR'] { --f: var(--f-indexR); }
+[data-finger='thumb'] { --f: var(--f-thumb); }
+.key[data-home] { box-shadow: inset 0 0 0 2px var(--md-color-on-surface-variant); }
+.key[data-next] {
+  background: var(--md-color-primary);
+  color: var(--md-color-on-primary);
+  outline: 3px solid var(--md-color-on-surface);
+  outline-offset: 1px;
+  font-weight: 700;
+}
+.key .mark { width: 14px; height: 2px; border-radius: 1px; background: currentColor; }
+.legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 20px; margin: 0; padding: 0; list-style: none; color: var(--md-color-on-surface-variant); }
+.legend li { display: inline-flex; align-items: center; gap: 6px; }
+.swatch { width: 12px; height: 12px; border-radius: 3px; background: var(--f); box-shadow: inset 0 0 0 1px var(--md-color-outline-variant); }
+
+/* Pengenalan posisi jari */
+.guide { display: flex; flex-direction: column; gap: 24px; }
+.guide-text { max-width: 720px; gap: 8px; }
+.guide-text p { margin: 0; }
+.intro { gap: 24px; }
+dialog.guide-dialog { width: min(960px, calc(100vw - 48px)); }
+
+/* Layar Latihan */
+.lesson-screen { display: flex; flex-direction: column; min-height: 100dvh; }
+.lesson-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 0 40px 16px;
+}
+.lesson-prog { width: 100%; max-width: 960px; }
+.pill.hint { background: var(--md-color-secondary-container); color: var(--md-color-on-secondary-container); }
+.shortcut-hint { margin: 0; text-align: center; }
+
+/* Beranda */
+.hero-lesson { min-height: 280px; justify-content: flex-end; }
+.lesson-name { font: 800 min(3.5rem, 13cqi) / 1.1 var(--md-font); letter-spacing: -0.01em; }
+.hero-action { margin-top: 16px; }
+.stage { gap: 8px; }
+.li.current { background: var(--md-color-secondary-container); color: var(--md-color-on-secondary-container); }
 
 /* Area ketik */
-.typing-wrap { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.typing-wrap { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; }
 .typing {
   position: relative;
   width: 100%;
   max-width: 960px;
-  padding: 24px 16px;
+  padding: 16px;
   border-radius: var(--md-shape-large, 16px);
   outline: none;
   cursor: text;
@@ -78,7 +202,7 @@
 .typing:not(:focus) .typing-hint { display: flex; }
 
 /* Tempat peringatan: tinggi tetap supaya tata letak tidak bergeser */
-.typing-notice { min-height: 44px; display: flex; align-items: center; justify-content: center; }
+.typing-notice { min-height: 40px; display: flex; align-items: center; justify-content: center; }
 .pill {
   display: inline-flex;
   align-items: center;
@@ -90,9 +214,13 @@
 
 /* Hasil */
 .result { gap: 16px; }
+.result-head { gap: 4px; }
+.result-actions { gap: 12px; align-items: center; }
 .result-grid { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 16px; }
 .result-grid .card { display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; }
+.wrong-keys { max-width: 520px; }
 .keycap {
+  --f: var(--md-color-surface-container-highest);
   min-width: 40px;
   height: 40px;
   padding: 0 10px;
@@ -100,7 +228,12 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: var(--md-color-surface-container-highest);
+  background: var(--f);
   color: var(--md-color-on-surface);
   font: 500 16px var(--md-font);
 }
+
+/* Jarak atas halaman bermenu samping */
+.app > .page { padding-top: 40px; }
+.app > .page.intro { padding-top: 8px; }
+.result-actions { margin-top: 8px; }

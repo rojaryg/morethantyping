@@ -14,9 +14,11 @@ export interface CharView {
 }
 
 export interface WordView {
-  /** Huruf kata, lalu huruf berlebih, lalu spasi penutup (kecuali kata terakhir). */
+  /** Huruf kata, lalu huruf berlebih, lalu spasi atau Enter penutup (kecuali kata terakhir). */
   chars: CharView[];
   active: boolean;
+  /** Baris baru setelah kata ini (kata ditutup Enter). */
+  breakAfter?: boolean;
 }
 
 /** Mengubah state mesin menjadi tampilan per kata untuk digambar. */
@@ -26,24 +28,25 @@ export function buildView(s: TypingState): WordView[] {
 
 function lessonView(s: TypingState): WordView[] {
   const done = s.status === 'finished';
-  const words = s.text.split(' ');
-  let offset = 0;
-  return words.map((word, wi) => {
-    const tokens = wi < words.length - 1 ? word + ' ' : word;
-    const chars: CharView[] = [];
-    let active = false;
-    for (let j = 0; j < tokens.length; j++) {
-      const g = offset + j;
-      const isCursor = g === s.cursor && !done;
-      if (isCursor) active = true;
-      let status: CharStatus = 'pending';
-      if (g < s.cursor) status = 'correct';
-      else if (isCursor && s.flagged) status = 'wrong';
-      chars.push({ ch: tokens[j], status, caret: isCursor });
+  const out: WordView[] = [];
+  let chars: CharView[] = [];
+  let active = false;
+  for (let g = 0; g < s.text.length; g++) {
+    const raw = s.text[g];
+    const isCursor = g === s.cursor && !done;
+    if (isCursor) active = true;
+    let status: CharStatus = 'pending';
+    if (g < s.cursor) status = 'correct';
+    else if (isCursor && s.flagged) status = 'wrong';
+    // Enter digambar sebagai panah agar terlihat.
+    chars.push({ ch: raw === '\n' ? '\u21B5' : raw, status, caret: isCursor });
+    if (raw === ' ' || raw === '\n' || g === s.text.length - 1) {
+      out.push({ chars, active, breakAfter: raw === '\n' });
+      chars = [];
+      active = false;
     }
-    offset += tokens.length;
-    return { chars, active };
-  });
+  }
+  return out;
 }
 
 function testView(s: TypingState): WordView[] {

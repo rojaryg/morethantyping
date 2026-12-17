@@ -1,0 +1,65 @@
+{
+  "stages": [
+    { "id": 1, "title": "Tahap 1: mengenal tombol" },
+    { "id": 2, "title": "Tahap 2: kapital, tanda baca, angka", "planned": 5 },
+    { "id": 3, "title": "Tahap 3: kelancaran", "planned": 5 }
+  ],
+  "lessons": [
+    {
+      "id": "t1-01", "stage": 1, "title": "F, J, spasi", "newKeys": ["f", "j", " "],
+      "drills": ["fff jjj fjf jfj", "fj jf ffj jjf fjj", "jjf ffj fjj jff fff jjj", "ff jj fj jf fjf jfj jjf fjf"]
+    },
+    {
+      "id": "t1-02", "stage": 1, "title": "U, R, K", "newKeys": ["u", "r", "k"],
+      "drills": ["uuu jjj uju juj rrr fff rfr frf", "kkk jjj kjk jkj uuk rrk fuk kur", "fur ruf kur juk fur ruff fuk", "ruff fuk jurk kuf fruk jruk ruk"]
+    },
+    {
+      "id": "t1-03", "stage": 1, "title": "D, E, I", "newKeys": ["d", "e", "i"],
+      "drills": ["ddd eee iii ded ede did iei", "fed red kid rid die ire fire", "ride fire dike juke jerk reef", "fried dried feud deer jeer free"]
+    },
+    {
+      "id": "t1-04", "stage": 1, "title": "C, G, N", "newKeys": ["c", "g", "n"],
+      "drills": ["ccc ggg nnn cgn gnc ncg gcn", "cue fig gin dig cur nice rice", "dine king ring duck neck junk", "rude deck find grin juice"]
+    },
+    {
+      "id": "t1-05", "stage": 1, "title": "Ulangan 1", "newKeys": [],
+      "drills": ["during dinner nudge fringe", "engine kicking figure cried", "grind unkind finder reign", "ending jeering fined dunking"]
+    },
+    {
+      "id": "t1-06", "stage": 1, "title": "T, S, L", "newKeys": ["t", "s", "l"],
+      "drills": ["ttt sss lll tst sls lts stl", "tell sell list just test left", "still silent little single", "listen gentle turn rest guest"]
+    },
+    {
+      "id": "t1-07", "stage": 1, "title": "O, B, A", "newKeys": ["o", "b", "a"],
+      "drills": ["ooo bbb aaa oba abo boa bao", "bad bat boa oak nor and cab", "boat about also back road bank", "basic robot board balance global"]
+    },
+    {
+      "id": "t1-08", "stage": 1, "title": "V, H, M", "newKeys": ["v", "h", "m"],
+      "drills": ["vvv hhh mmm vhm mhv hvm vmh", "have home move ham hive seven", "month human movie heaven river", "never volume chair hand make thumb"]
+    },
+    {
+      "id": "t1-09", "stage": 1, "title": "Titik dan koma", "newKeys": [".", ","],
+      "drills": [". . , , .. ,, ., ,.", "ask, ask. take, make. more, home.", "he is home. she is here, he is not.", "one, none. long, song. kind, fine."]
+    },
+    {
+      "id": "t1-10", "stage": 1, "title": "Ulangan 2", "newKeys": [],
+      "drills": ["the dog is here. he can find it, and he is glad.", "the lion is not mean, he is calm.", "stand here and listen to the sound.", "rich, nice, and kind. brave, kind, and calm."]
+    },
+    {
+      "id": "t1-11", "stage": 1, "title": "W, X, ;", "newKeys": ["w", "x", ";"],
+      "drills": ["www xxx ;;; w;x x;w ;wx wxw", "we was when what with water wind", "fix; mix; box; six; next; exit; text;", "window wild town view weak extra wax; tax;"]
+    },
+    {
+      "id": "t1-12", "stage": 1, "title": "Q, Y, P", "newKeys": ["q", "y", "p"],
+      "drills": ["qqq yyy ppp qyp pyq yqp qpy", "quick quiet quit queen quote", "your year yes yet happy play party", "paper people pony type yellow"]
+    },
+    {
+      "id": "t1-13", "stage": 1, "title": "Z, Enter", "newKeys": ["z", "\n"], "joiner": "\n",
+      "drills": ["zzz zaz zoz ziz zez", "zoo zone zero zip", "lazy crazy puzzle dozen", "amaze breeze prize zebra", "quiz buzz jazz fizz"]
+    },
+    {
+      "id": "t1-14", "stage": 1, "title": "Ujian tahap 1", "newKeys": [], "joiner": "\n",
+      "drills": ["the quick brown fox jumps over the lazy dog", "pack my box with five dozen liquor jugs", "how vexingly quick daft zebras jump", "we type, we learn; we keep going."]
+    }
+  ]
+}

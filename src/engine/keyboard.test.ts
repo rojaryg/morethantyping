@@ -19,8 +19,13 @@ describe('toAction', () => {
     expect(toAction(k('Insert'))).toBeNull();
   });
 
+  it('Enter menjadi karakter baris baru', () => {
+    expect(toAction(k('Enter'))).toEqual({ type: 'char', char: '\n' });
+    expect(toAction(k('Enter', { repeat: true }))).toBeNull();
+  });
+
   it('mengabaikan tombol non-karakter dan tombol yang ditahan', () => {
-    for (const key of ['Shift', 'CapsLock', 'Tab', 'Enter', 'Escape', 'ArrowLeft', 'Dead', 'Process']) {
+    for (const key of ['Shift', 'CapsLock', 'Tab', 'Escape', 'ArrowLeft', 'Dead', 'Process']) {
       expect(toAction(k(key))).toBeNull();
     }
     expect(toAction(k('a', { repeat: true }))).toBeNull();

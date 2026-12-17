@@ -63,6 +63,8 @@ export function applyAction(prev: TypingState, action: TypingAction, now: number
   if (s.status === 'finished') return s;
   if (action.type === 'backspace') return s.mode === 'test' ? backspace(s, action.word === true) : s;
   if (action.char.length !== 1) return s;
+  // Enter tidak dipakai di tes (teksnya satu baris).
+  if (s.mode === 'test' && action.char === '\n') return s;
   // Spasi saat ketikan kata kosong diabaikan di tes dan tidak memulai waktu.
   if (s.mode === 'test' && action.char === ' ' && s.typed[s.current] === '') return s;
 

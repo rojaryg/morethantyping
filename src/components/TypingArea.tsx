@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState, type ClipboardEvent, type DragEvent, type KeyboardEvent, type RefObject } from 'react';
+import { Fragment, useLayoutEffect, useMemo, useRef, useState, type ClipboardEvent, type DragEvent, type KeyboardEvent, type RefObject } from 'react';
 import { buildView, type CharView } from '../engine/layout';
 import { toAction } from '../engine/keyboard';
 import type { TypingAction, TypingState } from '../engine/types';
@@ -7,6 +7,8 @@ interface Props {
   state: TypingState;
   onAction: (action: TypingAction, now: number) => void;
   areaRef: RefObject<HTMLDivElement | null>;
+  /** Tab di area ketik mengulang latihan (FR-7.6). Tanpa ini, Tab berpindah fokus seperti biasa. */
+  onRestart?: () => void;
 }
 
 const noPaste = (e: ClipboardEvent | DragEvent) => e.preventDefault();
@@ -16,7 +18,7 @@ function charClass(c: CharView): string {
 }
 
 /** Area teks latihan. Menangkap keyboard saat difokus; tempel dan seret teks dimatikan. */
-export function TypingArea({ state, onAction, areaRef }: Props) {
+export function TypingArea({ state, onAction, areaRef, onRestart }: Props) {
   const [caps, setCaps] = useState(false);
   const flowRef = useRef<HTMLDivElement>(null);
   const view = useMemo(() => buildView(state), [state]);
@@ -33,6 +35,17 @@ export function TypingArea({ state, onAction, areaRef }: Props) {
 
   function onKeyDown(e: KeyboardEvent<HTMLDivElement>) {
     setCaps(e.getModifierState('CapsLock'));
+    // Esc melepas fokus dari area ketik (FR-7.6). Tab mengulang latihan.
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      areaRef.current?.blur();
+      return;
+    }
+    if (e.key === 'Tab' && !e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey && onRestart) {
+      e.preventDefault();
+      onRestart();
+      return;
+    }
     const action = toAction({
       key: e.key,
       ctrlKey: e.ctrlKey,
@@ -66,11 +79,14 @@ export function TypingArea({ state, onAction, areaRef }: Props) {
         <div className="typing-viewport" aria-hidden="true">
           <div className="typing-flow" ref={flowRef}>
             {view.map((w, i) => (
-              <span key={i} className="word" data-active={w.active || undefined}>
-                {w.chars.map((c, j) => (
-                  <span key={j} className={charClass(c)}>{c.ch}</span>
-                ))}
-              </span>
+              <Fragment key={i}>
+                <span className="word" data-active={w.active || undefined}>
+                  {w.chars.map((c, j) => (
+                    <span key={j} className={charClass(c)}>{c.ch}</span>
+                  ))}
+                </span>
+                {w.breakAfter && <br />}
+              </Fragment>
             ))}
           </div>
         </div>

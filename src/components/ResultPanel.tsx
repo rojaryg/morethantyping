@@ -1,12 +1,15 @@
 import type { Result } from '../engine/types';
 import { formatAccuracy, formatConsistency, formatWpm } from '../format';
+import { charLabel, fingerName, keyByCode, locate } from '../keyboard/usLayout';
 
-function keyLabel(key: string): string {
-  return key === ' ' ? 'Spasi' : key.toUpperCase();
+interface Props {
+  result: Result;
+  /** Keterangan kecil di kartu akurasi, misalnya syarat lulus. */
+  accuracyNote?: string;
 }
 
 /** Hasil sesi: WPM, raw WPM, akurasi, konsistensi, dan tombol yang salah (FR-4.1). */
-export function ResultPanel({ result }: { result: Result }) {
+export function ResultPanel({ result, accuracyNote }: Props) {
   return (
     <div className="col result">
       <div className="result-grid">
@@ -19,7 +22,9 @@ export function ResultPanel({ result }: { result: Result }) {
         <div className="card fill-c">
           <div className="t-tm">Akurasi</div>
           <div className="t-dm emph tnum">{formatAccuracy(result.accuracy)}%</div>
-          <div className="t-bs muted">{result.correctPresses} dari {result.presses} tekanan benar</div>
+          <div className="t-bs muted">
+            {accuracyNote ?? `${result.correctPresses} dari ${result.presses} tekanan benar`}
+          </div>
         </div>
         <div className="card fill-c">
           <div className="t-tm">Konsistensi</div>
@@ -39,14 +44,21 @@ export function ResultPanel({ result }: { result: Result }) {
             : 'Kesalahan di sesi ini berupa huruf berlebih, jadi tidak ada tombol tertentu yang dicatat.'}
         </p>
       ) : (
-        <div className="list">
-          {result.wrongKeys.map((k) => (
-            <div className="li" key={k.key}>
-              <span className="keycap" aria-hidden="true">{keyLabel(k.key)}</span>
-              <span className="tx"><span>Tombol {keyLabel(k.key)}</span></span>
-              <span className="tr">{k.count} kali salah</span>
-            </div>
-          ))}
+        <div className="list wrong-keys">
+          {result.wrongKeys.map((k) => {
+            const loc = locate(k.key);
+            const finger = loc ? keyByCode(loc.code)?.finger : undefined;
+            return (
+              <div className="li" key={k.key}>
+                <span className="keycap" data-finger={finger} aria-hidden="true">{charLabel(k.key)}</span>
+                <span className="tx">
+                  <span>{loc ? fingerName(loc.code) : `Tombol ${charLabel(k.key)}`}</span>
+                  <small className="visually-hidden">Tombol {charLabel(k.key)}</small>
+                </span>
+                <span className="tr">{k.count} kali salah</span>
+              </div>
+            );
+          })}
         </div>
       )}
     </div>
