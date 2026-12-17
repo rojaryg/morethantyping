@@ -3,25 +3,46 @@ import { Home } from './screens/Home';
 import { Intro } from './screens/Intro';
 import { LessonScreen } from './screens/Lesson';
 import { ResultScreen } from './screens/Result';
+import { ProgressScreen } from './screens/Progress';
 import { SettingsScreen } from './screens/Settings';
-import { findLesson, nextLesson } from './data/curriculum';
-import { isPassed } from './engine/scoring';
+import { drillWords, findLesson, lessonNumber, lessonText, nextLesson } from './data/curriculum';
+import { WORDS } from './data/words';
+import { buildPractice } from './engine/practice';
+import { isPassed, starsFor } from './engine/scoring';
 import type { Result } from './engine/types';
-import { loadProgress, recordLesson, saveProgress, type Progress, type ThemeSetting } from './store/progress';
+import { formatAccuracy } from './format';
+import { charLabel } from './keyboard/usLayout';
+import {
+  defaultProgress,
+  loadProgress,
+  recordLesson,
+  recordPractice,
+  saveProgress,
+  type Progress,
+  type ThemeSetting,
+} from './store/progress';
+import { learnedKeys } from './store/stats';
 import { currentLesson, isUnlocked } from './store/unlock';
 import { applyTheme } from './theme';
 
+/** Kata dasar untuk latihan tombol bermasalah. */
+const PRACTICE_POOL = [...new Set([...drillWords(), ...WORDS.filter((w) => /^[a-z]+$/.test(w))])];
+
 type Route =
   | { name: 'home' }
+  | { name: 'progress' }
   | { name: 'settings' }
   | { name: 'intro' }
   | { name: 'lesson'; id: string; run: number }
-  | { name: 'result'; id: string; result: Result; passed: boolean };
+  | { name: 'practice'; key: string; text: string; run: number }
+  | { name: 'result'; kind: 'lesson'; id: string; result: Result; passed: boolean }
+  | { name: 'result'; kind: 'practice'; key: string; text: string; result: Result };
 
 /** Layar dengan menu samping (rail). Latihan dan pengenalan memakai app bar sendiri. */
 function Rail({ route, go }: { route: Route['name']; go: (r: Route) => void }) {
   const items = [
     { name: 'home' as const, label: 'Beranda', icon: 'home' },
+    { name: 'progress' as const, label: 'Progres', icon: 'analytics' },
     { name: 'settings' as const, label: 'Pengaturan', icon: 'settings' },
   ];
   // Layar hasil adalah bagian dari alur Beranda.
@@ -91,8 +112,32 @@ export default function App() {
   const finishLesson = useCallback((id: string, result: Result) => {
     const date = new Date();
     setProgress((p) => recordLesson(p, id, result, date));
-    setRoute({ name: 'result', id, result, passed: isPassed(result.accuracy) });
+    setRoute({ name: 'result', kind: 'lesson', id, result, passed: isPassed(result.accuracy) });
   }, []);
+
+  const startPractice = useCallback(
+    (key: string) => {
+      const text = buildPractice(key, learnedKeys(progress), PRACTICE_POOL);
+      if (!text) {
+        window.M3E?.snackbar('Belum ada bahan latihan untuk tombol ini.');
+        return;
+      }
+      setRoute({ name: 'practice', key, text, run: 0 });
+    },
+    [progress],
+  );
+
+  const finishPractice = useCallback((key: string, text: string, result: Result) => {
+    const date = new Date();
+    setProgress((p) => recordPractice(p, result, date));
+    setRoute({ name: 'result', kind: 'practice', key, text, result });
+  }, []);
+
+  function resetAll() {
+    setProgress(defaultProgress());
+    applyTheme('system');
+    window.M3E?.snackbar('Semua progres dihapus.');
+  }
 
   let screen;
   let rail = true;
@@ -100,8 +145,20 @@ export default function App() {
     case 'home':
       screen = <Home progress={progress} onStart={startLesson} onGuide={() => setRoute({ name: 'intro' })} />;
       break;
+    case 'progress':
+      screen = (
+        <ProgressScreen
+          progress={progress}
+          onStartFirst={() => {
+            const target = currentLesson(progress);
+            if (target) startLesson(target.id);
+          }}
+          onPractice={startPractice}
+        />
+      );
+      break;
     case 'settings':
-      screen = <SettingsScreen settings={progress.settings} onTheme={setTheme} />;
+      screen = <SettingsScreen settings={progress.settings} onTheme={setTheme} onReset={resetAll} />;
       break;
     case 'intro':
       rail = false;
@@ -113,23 +170,56 @@ export default function App() {
       screen = lesson ? (
         <LessonScreen
           key={`${route.id}-${route.run}`}
-          lesson={lesson}
+          title={`Pelajaran ${lessonNumber(lesson)}: ${lesson.title}`}
+          text={lessonText(lesson)}
           onBack={() => setRoute({ name: 'home' })}
           onFinish={(result) => finishLesson(route.id, result)}
         />
       ) : null;
       break;
     }
+    case 'practice': {
+      rail = false;
+      screen = (
+        <LessonScreen
+          key={`${route.key}-${route.run}`}
+          title={`Latihan tombol ${charLabel(route.key)}`}
+          text={route.text}
+          onBack={() => setRoute({ name: 'progress' })}
+          onFinish={(result) => finishPractice(route.key, route.text, result)}
+        />
+      );
+      break;
+    }
     case 'result': {
+      if (route.kind === 'practice') {
+        const { key, text } = route;
+        screen = (
+          <ResultScreen
+            title={`Latihan tombol ${charLabel(key)} selesai`}
+            subtitle="Hasil latihan ini masuk ke grafik progres."
+            result={route.result}
+            canContinue
+            continueLabel="Selesai"
+            onContinue={() => setRoute({ name: 'progress' })}
+            onRetry={() => setRoute({ name: 'practice', key, text, run: Date.now() })}
+          />
+        );
+        break;
+      }
       const lesson = findLesson(route.id);
       const next = nextLesson(route.id);
+      const n = lesson ? lessonNumber(lesson) : 0;
       screen = lesson ? (
         <ResultScreen
-          lesson={lesson}
+          title={route.passed ? `Pelajaran ${n} lulus` : `Pelajaran ${n} belum lulus`}
+          subtitle={`Akurasimu ${formatAccuracy(route.result.accuracy)}%. Capai minimal 90% untuk lulus, kecepatan tidak dihitung.`}
           result={route.result}
-          passed={route.passed}
-          hasNext={next !== undefined}
-          onNext={() => (next ? startLesson(next.id) : setRoute({ name: 'home' }))}
+          stars={route.passed ? starsFor(route.result.accuracy) : undefined}
+          accuracyNote="Syarat lulus 90%"
+          canContinue={route.passed}
+          continueLabel={next ? 'Lanjut' : 'Ke Beranda'}
+          onContinue={() => (next ? startLesson(next.id) : setRoute({ name: 'home' }))}
           onRetry={() => setRoute({ name: 'lesson', id: route.id, run: Date.now() })}
         />
       ) : null;

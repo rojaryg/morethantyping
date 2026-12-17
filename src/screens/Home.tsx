@@ -1,4 +1,5 @@
 import { lessonNumber, lessons, stageLessons, stages, type Lesson } from '../data/curriculum';
+import { Stars } from '../components/Stars';
 import { currentLesson, isUnlocked } from '../store/unlock';
 import type { Progress } from '../store/progress';
 
@@ -19,8 +20,8 @@ function Icon({ name, className = '' }: { name: string; className?: string }) {
 function LessonRow({ lesson, progress, current, onStart }: { lesson: Lesson; progress: Progress; current: boolean; onStart: (id: string) => void }) {
   const p = progress.lessons[lesson.id];
   const open = isUnlocked(progress, lesson.id);
-  const sub = p?.passed ? 'Lulus' : current ? 'Sedang dipelajari' : 'Terkunci';
-  const trailing = p?.passed ? `${p.bestWpm} WPM` : current ? 'Berikutnya' : '';
+  const sub = p?.passed ? `Lulus, terbaik ${p.bestWpm} WPM` : current ? 'Sedang dipelajari' : 'Terkunci';
+  const trailing = p?.passed ? <Stars value={p.stars} className="ic20" /> : current ? 'Berikutnya' : '';
   const icon = p?.passed ? 'check_circle-fill' : current ? 'play_arrow-fill' : 'lock';
   const body = (
     <>

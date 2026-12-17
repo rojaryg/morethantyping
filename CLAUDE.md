@@ -20,14 +20,15 @@ Aplikasi web latihan mengetik 10 jari untuk keyboard laptop QWERTY US.
 - Teks latihan memakai Roboto Mono dari paket `@fontsource/roboto-mono` (tanpa Google Fonts, sesuai aturan tanpa pelacak).
 
 ## Struktur
-- `src/engine/`: mesin ketik murni (tanpa React): `typing.ts` (aksi), `metrics.ts` (WPM, akurasi, konsistensi), `keyboard.ts` (acara keyboard ke aksi), `layout.ts` (tampilan per karakter), `scoring.ts` (syarat lulus 90%, bintang).
+- `src/engine/`: mesin ketik murni (tanpa React): `typing.ts` (aksi), `metrics.ts` (WPM, akurasi, konsistensi), `keyboard.ts` (acara keyboard ke aksi), `layout.ts` (tampilan per karakter), `scoring.ts` (syarat lulus 90%, bintang), `practice.ts` (teks latihan dari tombol bermasalah).
 - `src/keyboard/usLayout.ts`: keyboard QWERTY US, peta jari, dan pencarian tombol untuk karakter.
-- `src/store/`: `progress.ts` (bentuk data, simpan dan muat localStorage di kunci `morethantyping:progress`, catat hasil), `unlock.ts` (pelajaran terbuka dan saat ini).
+- `src/store/`: `progress.ts` (bentuk data, simpan dan muat localStorage di kunci `morethantyping:progress`, catat hasil), `unlock.ts` (pelajaran terbuka dan saat ini), `stats.ts` (tombol bermasalah dari 20 sesi terakhir, tombol yang sudah dipelajari).
 - `src/data/`: `curriculum.json` (materi, tambah pelajaran cukup di sini), `curriculum.ts`, `words.ts`. Tes kurikulum memeriksa tiap pelajaran hanya memakai tombol yang sudah dipelajari.
-- `src/components/`: `TypingArea`, `Keyboard`, `FingerGuide`, `ResultPanel`.
-- `src/screens/`: `Home`, `Intro`, `Lesson`, `Result`, `Settings`. Navigasi dikelola state `route` di `App.tsx` (tanpa router).
+- `src/components/`: `TypingArea`, `Keyboard`, `FingerGuide`, `ResultPanel`, `Stars`, `LineChart` (grafik SVG tanpa pustaka).
+- `src/screens/`: `Home`, `Intro`, `Lesson` (juga dipakai latihan tombol), `Result`, `Progress`, `Settings`. Navigasi dikelola state `route` di `App.tsx` (tanpa router).
 - Tema dipasang lewat `M3E.setTheme` (`src/theme.ts`); pilihannya juga disimpan di `progress.settings.theme`.
 
 ## Status tahapan
 - Tahap 1 (mesin ketik): selesai.
-- Tahap 2 (belajar dasar): selesai, menunggu dicek. Rail baru berisi Beranda dan Pengaturan; Tes cepat dan Progres menyusul di tahap 3 dan 4.
+- Tahap 2 (belajar dasar): selesai.
+- Tahap 3 (hasil dan progres): selesai, menunggu dicek. Rail berisi Beranda, Progres, Pengaturan; Tes cepat menyusul di tahap 4. Sesi latihan tombol dicatat dengan `lessonId` `latihan-tombol` dan tidak mengubah status pelajaran.

@@ -220,7 +220,6 @@ dialog.guide-dialog { width: min(960px, calc(100vw - 48px)); }
 .result-grid .card { display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; }
 .wrong-keys { max-width: 520px; }
 .keycap {
-  --f: var(--md-color-surface-container-highest);
   min-width: 40px;
   height: 40px;
   padding: 0 10px;
@@ -228,7 +227,7 @@ dialog.guide-dialog { width: min(960px, calc(100vw - 48px)); }
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: var(--f);
+  background: var(--f, var(--md-color-surface-container-highest));
   color: var(--md-color-on-surface);
   font: 500 16px var(--md-font);
 }
@@ -237,3 +236,15 @@ dialog.guide-dialog { width: min(960px, calc(100vw - 48px)); }
 .app > .page { padding-top: 40px; }
 .app > .page.intro { padding-top: 8px; }
 .result-actions { margin-top: 8px; }
+
+/* Bintang */
+.stars { display: inline-flex; color: var(--md-color-primary); }
+.stars-row { align-items: center; gap: 12px; }
+
+/* Grafik */
+.chart { width: 100%; height: auto; display: block; }
+.chart .grid { stroke: var(--md-color-outline-variant); stroke-width: 1; }
+.chart .threshold { stroke: var(--md-color-on-surface-variant); stroke-width: 1.5; stroke-dasharray: 5 5; }
+.chart .tick { fill: var(--md-color-on-surface-variant); font: 400 12px var(--md-font); }
+.chart-note { margin: 0; }
+.wrong-keys .keycap, .list .keycap { flex: none; }

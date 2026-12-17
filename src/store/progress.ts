@@ -161,3 +161,21 @@ export function recordLesson(p: Progress, lessonId: string, result: Result, date
     sessions: [...p.sessions, session].slice(-MAX_SESSIONS),
   };
 }
+
+/** Id sesi untuk latihan tombol bermasalah. Tidak mengubah status pelajaran. */
+export const PRACTICE_ID = 'latihan-tombol';
+
+export function recordPractice(p: Progress, result: Result, date: Date): Progress {
+  const wrongKeys: Record<string, number> = {};
+  for (const k of result.wrongKeys) wrongKeys[k.key] = k.count;
+  const session: SessionRecord = {
+    date: localDate(date),
+    lessonId: PRACTICE_ID,
+    wpm: Math.round(result.wpm),
+    rawWpm: Math.round(result.rawWpm),
+    accuracy: roundAccuracy(result.accuracy),
+    consistency: result.consistency === null ? null : Math.round(result.consistency),
+    wrongKeys,
+  };
+  return { ...p, sessions: [...p.sessions, session].slice(-MAX_SESSIONS) };
+}

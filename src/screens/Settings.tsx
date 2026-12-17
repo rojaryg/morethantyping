@@ -1,8 +1,10 @@
+import { useRef } from 'react';
 import type { Settings, ThemeSetting } from '../store/progress';
 
 interface Props {
   settings: Settings;
   onTheme: (theme: ThemeSetting) => void;
+  onReset: () => void;
 }
 
 const THEMES: { id: ThemeSetting; label: string }[] = [
@@ -11,8 +13,9 @@ const THEMES: { id: ThemeSetting; label: string }[] = [
   { id: 'dark', label: 'Gelap' },
 ];
 
-/** Pengaturan. Tahap ini baru berisi tema (FR-7.1). */
-export function SettingsScreen({ settings, onTheme }: Props) {
+/** Pengaturan: tema (FR-7.1) dan hapus progres (FR-5.4). */
+export function SettingsScreen({ settings, onTheme, onReset }: Props) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
   return (
     <main className="page">
       <h1 className="t-hm emph">Pengaturan</h1>
@@ -38,7 +41,32 @@ export function SettingsScreen({ settings, onTheme }: Props) {
           Progres dan pengaturan disimpan di browser ini saja, tanpa akun dan tanpa server. Jika data browser
           dibersihkan, progres ikut hilang.
         </p>
+        <div className="row">
+          <button type="button" className="btn sl outlined" onClick={() => dialogRef.current?.showModal()}>
+            <svg className="ic ic20" aria-hidden="true"><use href="#i-delete" /></svg>
+            Hapus progres
+          </button>
+        </div>
       </section>
+      <dialog ref={dialogRef} className="dialog" aria-labelledby="reset-title">
+        <h2 className="t-hs" id="reset-title">Hapus semua progres?</h2>
+        <p className="t-bm muted">
+          Status pelajaran, riwayat sesi, dan pengaturan dihapus dari browser ini. Tindakan ini tidak bisa dibatalkan.
+        </p>
+        <div className="actions">
+          <button type="button" className="btn sl textbtn" autoFocus onClick={() => dialogRef.current?.close()}>Batal</button>
+          <button
+            type="button"
+            className="btn sl textbtn"
+            onClick={() => {
+              dialogRef.current?.close();
+              onReset();
+            }}
+          >
+            Hapus semua
+          </button>
+        </div>
+      </dialog>
     </main>
   );
 }

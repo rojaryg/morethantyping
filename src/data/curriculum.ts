@@ -42,3 +42,17 @@ export function nextLesson(id: string): Lesson | undefined {
   const i = lessons.findIndex((l) => l.id === id);
   return i >= 0 ? lessons[i + 1] : undefined;
 }
+
+/** Kata dasar (tanpa tanda baca) dari semua latihan pelajaran, untuk menyusun latihan tombol bermasalah. */
+export function drillWords(): string[] {
+  const words = new Set<string>();
+  for (const l of lessons) {
+    for (const d of l.drills) {
+      for (const raw of d.split(/\s+/)) {
+        const w = raw.replace(/[.,;]+$/, '');
+        if (/^[a-z]+$/.test(w)) words.add(w);
+      }
+    }
+  }
+  return [...words];
+}

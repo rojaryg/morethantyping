@@ -113,3 +113,13 @@ describe('membuka pelajaran (FR-2.4, FR-2.5)', () => {
     expect(isUnlocked(defaultProgress(), 'x')).toBe(false);
   });
 });
+
+describe('latihan tombol', () => {
+  it('menambah riwayat tanpa mengubah status pelajaran', async () => {
+    const { recordPractice, PRACTICE_ID } = await import('./progress');
+    const p = recordPractice(defaultProgress(), result(), day);
+    expect(p.lessons).toEqual({});
+    expect(p.sessions[0].lessonId).toBe(PRACTICE_ID);
+    expect(p.sessions[0].accuracy).toBe(95.5);
+  });
+});

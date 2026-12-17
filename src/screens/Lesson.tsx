@@ -2,22 +2,24 @@ import { useEffect, useReducer, useRef, useState } from 'react';
 import { TypingArea } from '../components/TypingArea';
 import { Keyboard } from '../components/Keyboard';
 import { FingerGuide } from '../components/FingerGuide';
-import { lessonNumber, lessonText, type Lesson } from '../data/curriculum';
 import { applyAction, createLesson } from '../engine/typing';
 import { computeResult } from '../engine/metrics';
 import type { Result, TypingAction, TypingState } from '../engine/types';
 import { charLabel, fingerName, locate, shiftCodeFor } from '../keyboard/usLayout';
 
 interface Props {
-  lesson: Lesson;
+  /** Judul di app bar, misalnya "Pelajaran 4: C, G, N". */
+  title: string;
+  /** Teks yang diketik. "\n" berarti Enter. */
+  text: string;
   onBack: () => void;
   onFinish: (result: Result) => void;
 }
 
-type Act = { t: 'action'; action: TypingAction; now: number } | { t: 'restart'; lesson: Lesson };
+type Act = { t: 'action'; action: TypingAction; now: number } | { t: 'restart'; text: string };
 
 function reducer(s: TypingState, a: Act): TypingState {
-  return a.t === 'action' ? applyAction(s, a.action, a.now) : createLesson(lessonText(a.lesson));
+  return a.t === 'action' ? applyAction(s, a.action, a.now) : createLesson(a.text);
 }
 
 /** Kalimat petunjuk untuk karakter berikutnya, misalnya "Tekan G dengan telunjuk kiri". */
@@ -32,8 +34,8 @@ function hintFor(char: string, retry: boolean): string {
 }
 
 /** Layar Latihan: teks, petunjuk jari, dan keyboard berwarna. */
-export function LessonScreen({ lesson, onBack, onFinish }: Props) {
-  const [state, dispatch] = useReducer(reducer, lesson, (l) => createLesson(lessonText(l)));
+export function LessonScreen({ title, text, onBack, onFinish }: Props) {
+  const [state, dispatch] = useReducer(reducer, text, createLesson);
   const areaRef = useRef<HTMLDivElement>(null);
   const helpRef = useRef<HTMLDialogElement>(null);
   const [run, setRun] = useState(0);
@@ -53,7 +55,7 @@ export function LessonScreen({ lesson, onBack, onFinish }: Props) {
 
   function restart() {
     reported.current = false;
-    dispatch({ t: 'restart', lesson });
+    dispatch({ t: 'restart', text });
     setRun((n) => n + 1);
   }
 
@@ -68,9 +70,7 @@ export function LessonScreen({ lesson, onBack, onFinish }: Props) {
           <button type="button" className="ib sl" aria-label="Kembali ke Beranda" onClick={onBack}>
             <svg className="ic" aria-hidden="true"><use href="#i-arrow_back" /></svg>
           </button>
-          <div className="ttl t-tl">
-            Pelajaran {lessonNumber(lesson)}: {lesson.title}
-          </div>
+          <div className="ttl t-tl">{title}</div>
           <button type="button" className="ib sl" aria-label="Panduan posisi jari" onClick={() => helpRef.current?.showModal()}>
             <svg className="ic" aria-hidden="true"><use href="#i-help" /></svg>
           </button>
