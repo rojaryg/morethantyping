@@ -272,3 +272,6 @@ body[data-typing] .appnav { pointer-events: none; }
   overflow: hidden;
   white-space: nowrap;
 }
+
+/* Target klik slider 48px (bawaan design system 44px) */
+.font-setting .slider input { inset: -2px 0; height: 48px; }

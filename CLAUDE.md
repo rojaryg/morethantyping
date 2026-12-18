@@ -33,4 +33,4 @@ Aplikasi web latihan mengetik 10 jari untuk keyboard laptop QWERTY US.
 - Tahap 1 (mesin ketik): selesai.
 - Tahap 2 (belajar dasar): selesai.
 - Tahap 3 (hasil dan progres): selesai. Sesi latihan tombol dicatat dengan `lessonId` `latihan-tombol` dan tidak mengubah status pelajaran.
-- Tahap 4 (lengkap): selesai, menunggu dicek. Pelajaran tahap 2 dan 3 (total 24), Tes cepat (rail: Beranda, Tes cepat, Progres, Pengaturan; sesi dicatat `lessonId` `tes-cepat` dengan `mode` dan `limit`, tidak mengubah status pelajaran), suara ketik, ukuran huruf (`--typing-size`), tampil atau sembunyikan keyboard, menu samping memudar saat mengetik. Pilihan terakhir Tes cepat belum disimpan antar kunjungan.
+- Tahap 4 (lengkap): selesai. Pemeriksaan akhir terhadap PRD bagian 8 dan 11 sudah dijalankan. Pelajaran tahap 2 dan 3 (total 24), Tes cepat (rail: Beranda, Tes cepat, Progres, Pengaturan; sesi dicatat `lessonId` `tes-cepat` dengan `mode` dan `limit`, tidak mengubah status pelajaran), suara ketik, ukuran huruf (`--typing-size`), tampil atau sembunyikan keyboard, menu samping memudar saat mengetik. Pilihan terakhir Tes cepat belum disimpan antar kunjungan.
