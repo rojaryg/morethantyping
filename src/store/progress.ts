@@ -29,7 +29,12 @@ export interface SessionRecord {
   accuracy: number;
   consistency: number | null;
   wrongKeys: Record<string, number>;
+  /** Hanya untuk Tes cepat: mode dan batasnya (detik atau jumlah kata). */
+  mode?: QuickMode;
+  limit?: number;
 }
+
+export type QuickMode = 'time' | 'words';
 
 export interface Progress {
   version: 1;
@@ -95,7 +100,13 @@ export function parseProgress(raw: string | null): Progress {
       if (isObject(v.wrongKeys)) {
         for (const [k, n] of Object.entries(v.wrongKeys)) if (isNum(n)) wrongKeys[k] = n;
       }
+      const extra: Pick<SessionRecord, 'mode' | 'limit'> = {};
+      if ((v.mode === 'time' || v.mode === 'words') && isNum(v.limit)) {
+        extra.mode = v.mode;
+        extra.limit = v.limit;
+      }
       base.sessions.push({
+        ...extra,
         date: v.date,
         lessonId: v.lessonId,
         wpm: v.wpm,
@@ -176,6 +187,26 @@ export function recordPractice(p: Progress, result: Result, date: Date): Progres
     accuracy: roundAccuracy(result.accuracy),
     consistency: result.consistency === null ? null : Math.round(result.consistency),
     wrongKeys,
+  };
+  return { ...p, sessions: [...p.sessions, session].slice(-MAX_SESSIONS) };
+}
+
+/** Id sesi untuk Tes cepat. Tidak mengubah status pelajaran. */
+export const QUICK_ID = 'tes-cepat';
+
+export function recordQuick(p: Progress, result: Result, mode: QuickMode, limit: number, date: Date): Progress {
+  const wrongKeys: Record<string, number> = {};
+  for (const k of result.wrongKeys) wrongKeys[k.key] = k.count;
+  const session: SessionRecord = {
+    date: localDate(date),
+    lessonId: QUICK_ID,
+    wpm: Math.round(result.wpm),
+    rawWpm: Math.round(result.rawWpm),
+    accuracy: roundAccuracy(result.accuracy),
+    consistency: result.consistency === null ? null : Math.round(result.consistency),
+    wrongKeys,
+    mode,
+    limit,
   };
   return { ...p, sessions: [...p.sessions, session].slice(-MAX_SESSIONS) };
 }

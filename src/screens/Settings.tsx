@@ -4,6 +4,7 @@ import type { Settings, ThemeSetting } from '../store/progress';
 interface Props {
   settings: Settings;
   onTheme: (theme: ThemeSetting) => void;
+  onSetting: (patch: Partial<Settings>) => void;
   onReset: () => void;
 }
 
@@ -13,8 +14,35 @@ const THEMES: { id: ThemeSetting; label: string }[] = [
   { id: 'dark', label: 'Gelap' },
 ];
 
-/** Pengaturan: tema (FR-7.1) dan hapus progres (FR-5.4). */
-export function SettingsScreen({ settings, onTheme, onReset }: Props) {
+export const FONT_MIN = 20;
+export const FONT_MAX = 48;
+
+function Toggle({ id, title, desc, checked, onChange }: { id: string; title: string; desc: string; checked: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <div className="li two">
+      <span className="tx">
+        <span id={`${id}-t`}>{title}</span>
+        <small id={`${id}-d`}>{desc}</small>
+      </span>
+      <span className="switch">
+        <input
+          type="checkbox"
+          role="switch"
+          id={id}
+          aria-labelledby={`${id}-t`}
+          aria-describedby={`${id}-d`}
+          checked={checked}
+          onChange={(e) => onChange(e.target.checked)}
+        />
+        <span className="track"></span>
+        <span className="thumb"><svg className="ic" aria-hidden="true"><use href="#i-check" /></svg></span>
+      </span>
+    </div>
+  );
+}
+
+/** Pengaturan: tema (FR-7.1), suara, ukuran huruf, keyboard (FR-7.3 sampai 7.5), dan hapus progres (FR-5.4). */
+export function SettingsScreen({ settings, onTheme, onSetting, onReset }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   return (
     <main className="page">
@@ -33,6 +61,46 @@ export function SettingsScreen({ settings, onTheme, onReset }: Props) {
               {t.label}
             </button>
           ))}
+        </div>
+      </section>
+      <section className="card fill-c col" aria-labelledby="set-typing">
+        <h2 className="t-tm emph" id="set-typing">Mengetik</h2>
+        <div className="list">
+          <Toggle
+            id="set-sound"
+            title="Suara ketik"
+            desc="Bunyi pendek tiap tombol, lebih rendah saat salah."
+            checked={settings.sound}
+            onChange={(sound) => onSetting({ sound })}
+          />
+          <Toggle
+            id="set-keyboard"
+            title="Tampilkan keyboard di layar"
+            desc="Keyboard berwarna di layar pelajaran. Tes cepat tidak memakainya."
+            checked={settings.showKeyboard}
+            onChange={(showKeyboard) => onSetting({ showKeyboard })}
+          />
+        </div>
+        <div className="col font-setting">
+          <div className="row between">
+            <label className="t-bl" htmlFor="set-size">Ukuran huruf teks latihan</label>
+            <span className="t-bm muted">{settings.fontSize} piksel</span>
+          </div>
+          <div className="slider">
+            <div className="act"></div>
+            <div className="inact"></div>
+            <input
+              type="range"
+              id="set-size"
+              min={FONT_MIN}
+              max={FONT_MAX}
+              step={2}
+              value={settings.fontSize}
+              onChange={(e) => onSetting({ fontSize: Number(e.target.value) })}
+            />
+            <div className="hnd"></div>
+          </div>
+          <p className="size-preview" aria-hidden="true">the quick brown fox</p>
         </div>
       </section>
       <section className="card out-c col">

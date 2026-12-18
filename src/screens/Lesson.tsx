@@ -12,6 +12,10 @@ interface Props {
   title: string;
   /** Teks yang diketik. "\n" berarti Enter. */
   text: string;
+  /** Suara ketik menyala. */
+  sound: boolean;
+  /** Keyboard di layar ditampilkan (FR-7.5). */
+  showKeyboard: boolean;
   onBack: () => void;
   onFinish: (result: Result) => void;
 }
@@ -34,7 +38,7 @@ function hintFor(char: string, retry: boolean): string {
 }
 
 /** Layar Latihan: teks, petunjuk jari, dan keyboard berwarna. */
-export function LessonScreen({ title, text, onBack, onFinish }: Props) {
+export function LessonScreen({ title, text, sound, showKeyboard, onBack, onFinish }: Props) {
   const [state, dispatch] = useReducer(reducer, text, createLesson);
   const areaRef = useRef<HTMLDivElement>(null);
   const helpRef = useRef<HTMLDialogElement>(null);
@@ -87,6 +91,7 @@ export function LessonScreen({ title, text, onBack, onFinish }: Props) {
           state={state}
           areaRef={areaRef}
           onRestart={restart}
+          sound={sound}
           onAction={(action, now) => dispatch({ t: 'action', action, now })}
         />
         {expected !== undefined && (
@@ -95,7 +100,7 @@ export function LessonScreen({ title, text, onBack, onFinish }: Props) {
             {hintFor(expected, state.flagged)}
           </div>
         )}
-        <Keyboard next={next} nextLabel={expected === undefined ? undefined : charLabel(expected)} />
+        {showKeyboard && <Keyboard next={next} nextLabel={expected === undefined ? undefined : charLabel(expected)} />}
         <p className="t-ls muted shortcut-hint">
           Tab mengulang pelajaran dari awal. Esc melepas fokus dari area ketik.
         </p>

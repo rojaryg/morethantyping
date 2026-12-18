@@ -1,5 +1,7 @@
-import { Fragment, useLayoutEffect, useMemo, useRef, useState, type ClipboardEvent, type DragEvent, type KeyboardEvent, type RefObject } from 'react';
-import { buildView, type CharView } from '../engine/layout';
+import { memo, useLayoutEffect, useMemo, useRef, useState, type ClipboardEvent, type DragEvent, type KeyboardEvent, type RefObject } from 'react';
+import { buildView, type CharView, type WordView } from '../engine/layout';
+import { applyAction } from '../engine/typing';
+import { playKey } from '../sound';
 import { toAction } from '../engine/keyboard';
 import type { TypingAction, TypingState } from '../engine/types';
 
@@ -9,6 +11,8 @@ interface Props {
   areaRef: RefObject<HTMLDivElement | null>;
   /** Tab di area ketik mengulang latihan (FR-7.6). Tanpa ini, Tab berpindah fokus seperti biasa. */
   onRestart?: () => void;
+  /** Suara ketik menyala (FR-7.3). */
+  sound?: boolean;
 }
 
 const noPaste = (e: ClipboardEvent | DragEvent) => e.preventDefault();
@@ -17,8 +21,25 @@ function charClass(c: CharView): string {
   return `ch ch-${c.status}${c.caret ? ' caret' : ''}`;
 }
 
+/** Satu kata. Digambar ulang hanya jika cirinya (sig) berubah, supaya tes 100 kata tetap ringan. */
+const Word = memo(
+  function Word({ word }: { word: WordView }) {
+    return (
+      <>
+        <span className="word" data-active={word.active || undefined}>
+          {word.chars.map((c, j) => (
+            <span key={j} className={charClass(c)}>{c.ch}</span>
+          ))}
+        </span>
+        {word.breakAfter && <br />}
+      </>
+    );
+  },
+  (a, b) => a.word.sig === b.word.sig,
+);
+
 /** Area teks latihan. Menangkap keyboard saat difokus; tempel dan seret teks dimatikan. */
-export function TypingArea({ state, onAction, areaRef, onRestart }: Props) {
+export function TypingArea({ state, onAction, areaRef, onRestart, sound = false }: Props) {
   const [caps, setCaps] = useState(false);
   const flowRef = useRef<HTMLDivElement>(null);
   const view = useMemo(() => buildView(state), [state]);
@@ -57,6 +78,11 @@ export function TypingArea({ state, onAction, areaRef, onRestart }: Props) {
     if (!action) return;
     // Cegah spasi menggulir halaman dan karakter memicu pencarian cepat browser.
     e.preventDefault();
+    if (sound && action.type === 'char' && state.status !== 'finished') {
+      // Bunyi mengikuti hasil tekanan ini: benar atau salah.
+      const after = applyAction(state, action, e.timeStamp);
+      if (after.presses > state.presses) playKey(after.correctPresses > state.correctPresses);
+    }
     onAction(action, e.timeStamp);
   }
 
@@ -79,14 +105,7 @@ export function TypingArea({ state, onAction, areaRef, onRestart }: Props) {
         <div className="typing-viewport" aria-hidden="true">
           <div className="typing-flow" ref={flowRef}>
             {view.map((w, i) => (
-              <Fragment key={i}>
-                <span className="word" data-active={w.active || undefined}>
-                  {w.chars.map((c, j) => (
-                    <span key={j} className={charClass(c)}>{c.ch}</span>
-                  ))}
-                </span>
-                {w.breakAfter && <br />}
-              </Fragment>
+              <Word key={i} word={w} />
             ))}
           </div>
         </div>

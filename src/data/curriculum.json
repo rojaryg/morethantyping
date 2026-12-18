@@ -1,65 +1,418 @@
 {
   "stages": [
-    { "id": 1, "title": "Tahap 1: mengenal tombol" },
-    { "id": 2, "title": "Tahap 2: kapital, tanda baca, angka", "planned": 5 },
-    { "id": 3, "title": "Tahap 3: kelancaran", "planned": 5 }
+    {
+      "id": 1,
+      "title": "Tahap 1: mengenal tombol"
+    },
+    {
+      "id": 2,
+      "title": "Tahap 2: kapital, tanda baca, angka"
+    },
+    {
+      "id": 3,
+      "title": "Tahap 3: kelancaran"
+    }
   ],
   "lessons": [
     {
-      "id": "t1-01", "stage": 1, "title": "F, J, spasi", "newKeys": ["f", "j", " "],
-      "drills": ["fff jjj fjf jfj", "fj jf ffj jjf fjj", "jjf ffj fjj jff fff jjj", "ff jj fj jf fjf jfj jjf fjf"]
+      "id": "t1-01",
+      "stage": 1,
+      "title": "F, J, spasi",
+      "newKeys": [
+        "f",
+        "j",
+        " "
+      ],
+      "drills": [
+        "fff jjj fjf jfj",
+        "fj jf ffj jjf fjj",
+        "jjf ffj fjj jff fff jjj",
+        "ff jj fj jf fjf jfj jjf fjf"
+      ]
     },
     {
-      "id": "t1-02", "stage": 1, "title": "U, R, K", "newKeys": ["u", "r", "k"],
-      "drills": ["uuu jjj uju juj rrr fff rfr frf", "kkk jjj kjk jkj uuk rrk fuk kur", "fur ruf kur juk fur ruff fuk", "ruff fuk jurk kuf fruk jruk ruk"]
+      "id": "t1-02",
+      "stage": 1,
+      "title": "U, R, K",
+      "newKeys": [
+        "u",
+        "r",
+        "k"
+      ],
+      "drills": [
+        "uuu jjj uju juj rrr fff rfr frf",
+        "kkk jjj kjk jkj uuk rrk fuk kur",
+        "fur ruf kur juk fur ruff fuk",
+        "ruff fuk jurk kuf fruk jruk ruk"
+      ]
     },
     {
-      "id": "t1-03", "stage": 1, "title": "D, E, I", "newKeys": ["d", "e", "i"],
-      "drills": ["ddd eee iii ded ede did iei", "fed red kid rid die ire fire", "ride fire dike juke jerk reef", "fried dried feud deer jeer free"]
+      "id": "t1-03",
+      "stage": 1,
+      "title": "D, E, I",
+      "newKeys": [
+        "d",
+        "e",
+        "i"
+      ],
+      "drills": [
+        "ddd eee iii ded ede did iei",
+        "fed red kid rid die ire fire",
+        "ride fire dike juke jerk reef",
+        "fried dried feud deer jeer free"
+      ]
     },
     {
-      "id": "t1-04", "stage": 1, "title": "C, G, N", "newKeys": ["c", "g", "n"],
-      "drills": ["ccc ggg nnn cgn gnc ncg gcn", "cue fig gin dig cur nice rice", "dine king ring duck neck junk", "rude deck find grin juice"]
+      "id": "t1-04",
+      "stage": 1,
+      "title": "C, G, N",
+      "newKeys": [
+        "c",
+        "g",
+        "n"
+      ],
+      "drills": [
+        "ccc ggg nnn cgn gnc ncg gcn",
+        "cue fig gin dig cur nice rice",
+        "dine king ring duck neck junk",
+        "rude deck find grin juice"
+      ]
     },
     {
-      "id": "t1-05", "stage": 1, "title": "Ulangan 1", "newKeys": [],
-      "drills": ["during dinner nudge fringe", "engine kicking figure cried", "grind unkind finder reign", "ending jeering fined dunking"]
+      "id": "t1-05",
+      "stage": 1,
+      "title": "Ulangan 1",
+      "newKeys": [],
+      "drills": [
+        "during dinner nudge fringe",
+        "engine kicking figure cried",
+        "grind unkind finder reign",
+        "ending jeering fined dunking"
+      ]
     },
     {
-      "id": "t1-06", "stage": 1, "title": "T, S, L", "newKeys": ["t", "s", "l"],
-      "drills": ["ttt sss lll tst sls lts stl", "tell sell list just test left", "still silent little single", "listen gentle turn rest guest"]
+      "id": "t1-06",
+      "stage": 1,
+      "title": "T, S, L",
+      "newKeys": [
+        "t",
+        "s",
+        "l"
+      ],
+      "drills": [
+        "ttt sss lll tst sls lts stl",
+        "tell sell list just test left",
+        "still silent little single",
+        "listen gentle turn rest guest"
+      ]
     },
     {
-      "id": "t1-07", "stage": 1, "title": "O, B, A", "newKeys": ["o", "b", "a"],
-      "drills": ["ooo bbb aaa oba abo boa bao", "bad bat boa oak nor and cab", "boat about also back road bank", "basic robot board balance global"]
+      "id": "t1-07",
+      "stage": 1,
+      "title": "O, B, A",
+      "newKeys": [
+        "o",
+        "b",
+        "a"
+      ],
+      "drills": [
+        "ooo bbb aaa oba abo boa bao",
+        "bad bat boa oak nor and cab",
+        "boat about also back road bank",
+        "basic robot board balance global"
+      ]
     },
     {
-      "id": "t1-08", "stage": 1, "title": "V, H, M", "newKeys": ["v", "h", "m"],
-      "drills": ["vvv hhh mmm vhm mhv hvm vmh", "have home move ham hive seven", "month human movie heaven river", "never volume chair hand make thumb"]
+      "id": "t1-08",
+      "stage": 1,
+      "title": "V, H, M",
+      "newKeys": [
+        "v",
+        "h",
+        "m"
+      ],
+      "drills": [
+        "vvv hhh mmm vhm mhv hvm vmh",
+        "have home move ham hive seven",
+        "month human movie heaven river",
+        "never volume chair hand make thumb"
+      ]
     },
     {
-      "id": "t1-09", "stage": 1, "title": "Titik dan koma", "newKeys": [".", ","],
-      "drills": [". . , , .. ,, ., ,.", "ask, ask. take, make. more, home.", "he is home. she is here, he is not.", "one, none. long, song. kind, fine."]
+      "id": "t1-09",
+      "stage": 1,
+      "title": "Titik dan koma",
+      "newKeys": [
+        ".",
+        ","
+      ],
+      "drills": [
+        ". . , , .. ,, ., ,.",
+        "ask, ask. take, make. more, home.",
+        "he is home. she is here, he is not.",
+        "one, none. long, song. kind, fine."
+      ]
     },
     {
-      "id": "t1-10", "stage": 1, "title": "Ulangan 2", "newKeys": [],
-      "drills": ["the dog is here. he can find it, and he is glad.", "the lion is not mean, he is calm.", "stand here and listen to the sound.", "rich, nice, and kind. brave, kind, and calm."]
+      "id": "t1-10",
+      "stage": 1,
+      "title": "Ulangan 2",
+      "newKeys": [],
+      "drills": [
+        "the dog is here. he can find it, and he is glad.",
+        "the lion is not mean, he is calm.",
+        "stand here and listen to the sound.",
+        "rich, nice, and kind. brave, kind, and calm."
+      ]
     },
     {
-      "id": "t1-11", "stage": 1, "title": "W, X, ;", "newKeys": ["w", "x", ";"],
-      "drills": ["www xxx ;;; w;x x;w ;wx wxw", "we was when what with water wind", "fix; mix; box; six; next; exit; text;", "window wild town view weak extra wax; tax;"]
+      "id": "t1-11",
+      "stage": 1,
+      "title": "W, X, ;",
+      "newKeys": [
+        "w",
+        "x",
+        ";"
+      ],
+      "drills": [
+        "www xxx ;;; w;x x;w ;wx wxw",
+        "we was when what with water wind",
+        "fix; mix; box; six; next; exit; text;",
+        "window wild town view weak extra wax; tax;"
+      ]
     },
     {
-      "id": "t1-12", "stage": 1, "title": "Q, Y, P", "newKeys": ["q", "y", "p"],
-      "drills": ["qqq yyy ppp qyp pyq yqp qpy", "quick quiet quit queen quote", "your year yes yet happy play party", "paper people pony type yellow"]
+      "id": "t1-12",
+      "stage": 1,
+      "title": "Q, Y, P",
+      "newKeys": [
+        "q",
+        "y",
+        "p"
+      ],
+      "drills": [
+        "qqq yyy ppp qyp pyq yqp qpy",
+        "quick quiet quit queen quote",
+        "your year yes yet happy play party",
+        "paper people pony type yellow"
+      ]
     },
     {
-      "id": "t1-13", "stage": 1, "title": "Z, Enter", "newKeys": ["z", "\n"], "joiner": "\n",
-      "drills": ["zzz zaz zoz ziz zez", "zoo zone zero zip", "lazy crazy puzzle dozen", "amaze breeze prize zebra", "quiz buzz jazz fizz"]
+      "id": "t1-13",
+      "stage": 1,
+      "title": "Z, Enter",
+      "newKeys": [
+        "z",
+        "\n"
+      ],
+      "joiner": "\n",
+      "drills": [
+        "zzz zaz zoz ziz zez",
+        "zoo zone zero zip",
+        "lazy crazy puzzle dozen",
+        "amaze breeze prize zebra",
+        "quiz buzz jazz fizz"
+      ]
     },
     {
-      "id": "t1-14", "stage": 1, "title": "Ujian tahap 1", "newKeys": [], "joiner": "\n",
-      "drills": ["the quick brown fox jumps over the lazy dog", "pack my box with five dozen liquor jugs", "how vexingly quick daft zebras jump", "we type, we learn; we keep going."]
+      "id": "t1-14",
+      "stage": 1,
+      "title": "Ujian tahap 1",
+      "newKeys": [],
+      "joiner": "\n",
+      "drills": [
+        "the quick brown fox jumps over the lazy dog",
+        "pack my box with five dozen liquor jugs",
+        "how vexingly quick daft zebras jump",
+        "we type, we learn; we keep going."
+      ]
+    },
+    {
+      "id": "t2-01",
+      "stage": 2,
+      "title": "Shift dan kapital",
+      "newKeys": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "H",
+        "I",
+        "J",
+        "K",
+        "L",
+        "M",
+        "N",
+        "O",
+        "P",
+        "Q",
+        "R",
+        "S",
+        "T",
+        "U",
+        "V",
+        "W",
+        "X",
+        "Y",
+        "Z"
+      ],
+      "drills": [
+        "Anna Bob Cara Dan Eva Fred Gina Hank Ivy",
+        "Jack Kim Liam Maya Ned Olga Pat Quinn Rob",
+        "Sue Tom Uma Vic Walt Xena Yara Zoe",
+        "Tom and Jack met Eva. Fred saw Kim, Ned, and Zoe."
+      ]
+    },
+    {
+      "id": "t2-02",
+      "stage": 2,
+      "title": "' ? ! -",
+      "newKeys": [
+        "'",
+        "?",
+        "!",
+        "-"
+      ],
+      "drills": [
+        "don't can't won't isn't it's",
+        "Why? How? Who? What? When?",
+        "Stop! Look! Wow! Yes! Run!",
+        "well-known long-term top-notch up-to-date",
+        "It's well-known, isn't it? Yes! Don't stop."
+      ]
+    },
+    {
+      "id": "t2-03",
+      "stage": 2,
+      "title": "\" : ( ) / [ ]",
+      "newKeys": [
+        "\"",
+        ":",
+        "(",
+        ")",
+        "/",
+        "[",
+        "]"
+      ],
+      "drills": [
+        "He said \"yes\" and she said \"no\".",
+        "Note: read this. Tip: type slowly. Goal: no errors.",
+        "(one) (two) (three) and/or yes/no on/off",
+        "[a] [b] [c] [note] [list]"
+      ]
+    },
+    {
+      "id": "t2-04",
+      "stage": 2,
+      "title": "Angka 1 sampai 0",
+      "newKeys": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "0"
+      ],
+      "drills": [
+        "1 2 3 4 5 6 7 8 9 0",
+        "12 34 56 78 90 21 43 65 87 09",
+        "We have 3 cats, 12 fish, and 45 birds.",
+        "Call 555 0199 before 6 or 7 on May 18.",
+        "In 2026, 47 of 100 people typed 80 words."
+      ]
+    },
+    {
+      "id": "t2-05",
+      "stage": 2,
+      "title": "@ # $ % & * + = _",
+      "newKeys": [
+        "@",
+        "#",
+        "$",
+        "%",
+        "&",
+        "*",
+        "+",
+        "=",
+        "_"
+      ],
+      "drills": [
+        "me@mail.com you@mail.com team@mail.com",
+        "#typing #learn #fast #keys",
+        "$5 $20 $100 $9.50",
+        "50% 75% 100% 12.5%",
+        "Tom & Jerry, salt & pepper, rock & roll",
+        "3*4=12 5+5=10 9-3=6 8/2=4",
+        "snake_case my_file_name test_1"
+      ]
+    },
+    {
+      "id": "t3-01",
+      "stage": 3,
+      "title": "Kata yang sering dipakai",
+      "newKeys": [],
+      "drills": [
+        "the be of and a to in he have it that for they with as not on she at by",
+        "this we you do but from or which one would all will there say who make",
+        "when can more if no man out other so what time up go about than into",
+        "could only new some take come these know see use get like then first"
+      ]
+    },
+    {
+      "id": "t3-02",
+      "stage": 3,
+      "title": "Kalimat pendek",
+      "newKeys": [],
+      "drills": [
+        "The sun is warm today.",
+        "I like to read books at night.",
+        "Can you help me find my keys?",
+        "We walk to school with our friends.",
+        "She said, \"Let's go now!\""
+      ],
+      "joiner": "\n"
+    },
+    {
+      "id": "t3-03",
+      "stage": 3,
+      "title": "Paragraf pendek",
+      "newKeys": [],
+      "drills": [
+        "Learning to type without looking takes patience. At first, your fingers will feel slow and clumsy, and that is normal. Keep your hands on the home row, use every finger, and focus on being accurate before being fast. Speed comes by itself after a few weeks of calm practice."
+      ]
+    },
+    {
+      "id": "t3-04",
+      "stage": 3,
+      "title": "Latihan kecepatan",
+      "newKeys": [],
+      "drills": [
+        "we go on to see if it is so as we do on a day in an hour",
+        "he or she is in at an up to be by me my so no do go us",
+        "the cat and the dog ran to the red barn and sat on the hay",
+        "it was a fine day to run, to jump, and to sing out loud"
+      ]
+    },
+    {
+      "id": "t3-05",
+      "stage": 3,
+      "title": "Ujian akhir",
+      "newKeys": [],
+      "drills": [
+        "The quick brown fox jumps over the lazy dog.",
+        "Pack my box with five dozen liquor jugs!",
+        "In 2026, I did 24 lessons in 12 weeks (3 months).",
+        "Email team@mail.com or call 555 0123; it's free.",
+        "Success is 10% talent & 90% practice - keep going."
+      ],
+      "joiner": "\n"
     }
   ]
 }

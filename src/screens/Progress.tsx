@@ -10,9 +10,6 @@ interface Props {
   onPractice: (key: string) => void;
 }
 
-/** Tombol yang bisa dibuatkan latihan: huruf, titik, koma, titik koma, spasi, dan Enter. */
-const PRACTICABLE = /^[a-z .,;\n]$/;
-
 function niceMax(v: number): number {
   const step = v <= 40 ? 10 : v <= 100 ? 20 : 50;
   return Math.max(step * 2, Math.ceil(v / step) * step);
@@ -110,7 +107,7 @@ export function ProgressScreen({ progress, onStartFirst, onPractice }: Props) {
                       <span>{loc ? fingerName(loc.code) : `Tombol ${name}`}</span>
                       <small>{k.count} kali salah</small>
                     </span>
-                    {PRACTICABLE.test(k.key) && learned.has(k.key) && (
+                    {learned.has(k.key) && (
                       <button
                         type="button"
                         className="btn sl tonal"

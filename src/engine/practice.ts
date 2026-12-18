@@ -69,12 +69,62 @@ export function buildPractice(
     return lines.join('\n');
   }
 
-  if (key === '.' || key === ',' || key === ';') {
-    if (usable.length === 0) return null;
+  if (/^[A-Z]$/.test(key)) {
+    const lower = key.toLowerCase();
+    const starts = usable.filter((w) => w[0] === lower).map((w) => key + w.slice(1));
+    const inside = usable.filter((w) => w.includes(lower) && w[0] !== lower).map((w) => key + w);
+    const words = [...shuffle(starts, rng).slice(0, 8), ...shuffle(inside, rng).slice(0, 8)].slice(0, 8);
+    if (words.length === 0) return null;
+    return shuffle(pad(words, 10), rng).slice(0, 12).join(' ');
+  }
+
+  const digits = [...allowed].filter((c) => /^[0-9]$/.test(c));
+  const digit = (): string => digits[Math.floor(rng() * digits.length)];
+
+  if (/^[0-9]$/.test(key)) {
+    const token = (): string => {
+      let s = key;
+      const len = 1 + Math.floor(rng() * 3);
+      for (let i = 0; i < len; i++) s += digit();
+      return shuffle([...s], rng).join('');
+    };
+    const tokens = [key.repeat(2), key.repeat(3)];
+    while (tokens.length < 12) tokens.push(token());
+    return shuffle(tokens, rng).slice(0, 12).join(' ');
+  }
+
+  if (usable.length === 0) return null;
+  const word = (): string => usable[Math.floor(rng() * usable.length)];
+  if ('$%*+='.includes(key) && digits.length === 0) return null;
+
+  if ('.,;:?!'.includes(key)) {
     const words = shuffle(pad(usable, 12), rng).slice(0, 12);
     const every = key === '.' ? 3 : 2;
     return words.map((w, i) => ((i + 1) % every === 0 || i === words.length - 1 ? w + key : w)).join(' ');
   }
 
-  return null;
+  const decorate: Record<string, () => string> = {
+    "'": () => `${word()}'s`,
+    '-': () => `${word()}-${word()}`,
+    '"': () => `"${word()}"`,
+    '(': () => `(${word()})`,
+    ')': () => `(${word()})`,
+    '[': () => `[${word()}]`,
+    ']': () => `[${word()}]`,
+    '/': () => `${word()}/${word()}`,
+    '@': () => `${word()}@${word()}`,
+    '#': () => `#${word()}`,
+    _: () => `${word()}_${word()}`,
+    '&': () => `${word()}&${word()}`,
+    $: () => `$${digit()}${digit()}`,
+    '%': () => `${digit()}${digit()}%`,
+    '*': () => `${digit()}*${digit()}`,
+    '+': () => `${digit()}+${digit()}`,
+    '=': () => `${digit()}=${digit()}`,
+  };
+  const make = decorate[key];
+  if (!make) return null;
+  const out: string[] = [];
+  for (let i = 0; i < 10; i++) out.push(make());
+  return out.join(' ');
 }

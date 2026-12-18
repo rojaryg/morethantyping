@@ -15,7 +15,6 @@ export interface Stage {
   id: 1 | 2 | 3;
   title: string;
   /** Jumlah pelajaran yang direncanakan bila materinya belum ditulis. */
-  planned?: number;
 }
 
 export const stages = raw.stages as Stage[];
@@ -31,6 +30,12 @@ export function stageLessons(stage: number): Lesson[] {
 
 export function findLesson(id: string): Lesson | undefined {
   return lessons.find((l) => l.id === id);
+}
+
+/** Nama pelajaran untuk judul: "Pelajaran 4" di tahap 1, "Tahap 2, pelajaran 3" di tahap lain. */
+export function lessonLabel(lesson: Lesson): string {
+  const n = lessonNumber(lesson);
+  return lesson.stage === 1 ? `Pelajaran ${n}` : `Tahap ${lesson.stage}, pelajaran ${n}`;
 }
 
 /** Nomor urut pelajaran di dalam tahapnya, mulai dari 1. */

@@ -71,3 +71,35 @@ describe('buildPractice (FR-5.3)', () => {
     expect(setOf('ab').size).toBe(2);
   });
 });
+
+describe('buildPractice untuk kapital, angka, dan simbol (tahap 2)', () => {
+  const letters = 'abcdefghijklmnopqrstuvwxyz';
+  const stage2 = new Set([...letters, ...letters.toUpperCase(), ' ', '.', ',', ';', "'", '?', '!', '-', '"', ':', '(', ')', '/', '[', ']', ...'1234567890', ...'@#$%&*+=_']);
+
+  it('setiap tombol tahap 2 menghasilkan teks yang memuat tombol itu dan hanya tombol yang sudah dipelajari', () => {
+    for (const key of stage2) {
+      if (key === ' ') continue;
+      const text = buildPractice(key, stage2, POOL, seeded(11));
+      expect(text, JSON.stringify(key)).toBeTruthy();
+      expect(text!.includes(key), JSON.stringify(key)).toBe(true);
+      for (const ch of text!) expect(stage2.has(ch), `${key}: ${JSON.stringify(ch)}`).toBe(true);
+    }
+  });
+
+  it('kapital: kata berawalan kapital itu', () => {
+    const text = buildPractice('K', stage2, POOL, seeded(12))!;
+    expect(text.split(' ').every((w) => w.includes('K'))).toBe(true);
+  });
+
+  it('simbol berpasangan tidak dipakai sebelum dipelajari', () => {
+    const al = new Set([...letters, ' ', ...'123']);
+    expect(buildPractice('(', al, POOL)).toBeNull();
+    expect(buildPractice('$', al, POOL, seeded(1))).toBeNull();
+  });
+
+  it('simbol yang butuh angka tidak dibuat tanpa angka', () => {
+    const al = new Set([...letters, ' ', '%']);
+    expect(buildPractice('%', al, POOL, seeded(1))).toBeNull();
+  });
+});
+

@@ -19,16 +19,22 @@ export interface WordView {
   active: boolean;
   /** Baris baru setelah kata ini (kata ditutup Enter). */
   breakAfter?: boolean;
+  /** Ciri tampilan kata ini. Sama berarti gambarnya sama, jadi tidak perlu digambar ulang. */
+  sig: string;
 }
 
 /** Mengubah state mesin menjadi tampilan per kata untuk digambar. */
 export function buildView(s: TypingState): WordView[] {
-  return s.mode === 'lesson' ? lessonView(s) : testView(s);
+  const words = s.mode === 'lesson' ? lessonView(s) : testView(s);
+  return words.map((w) => ({
+    ...w,
+    sig: `${w.active ? 'a' : ''}${w.breakAfter ? 'b' : ''}|${w.chars.map((c) => `${c.ch}${c.status[0]}${c.caret ? '^' : ''}`).join('')}`,
+  }));
 }
 
-function lessonView(s: TypingState): WordView[] {
+function lessonView(s: TypingState): Omit<WordView, 'sig'>[] {
   const done = s.status === 'finished';
-  const out: WordView[] = [];
+  const out: Omit<WordView, 'sig'>[] = [];
   let chars: CharView[] = [];
   let active = false;
   for (let g = 0; g < s.text.length; g++) {
@@ -49,7 +55,7 @@ function lessonView(s: TypingState): WordView[] {
   return out;
 }
 
-function testView(s: TypingState): WordView[] {
+function testView(s: TypingState): Omit<WordView, 'sig'>[] {
   const done = s.status === 'finished';
   return s.words.map((word, i) => {
     const input = s.typed[i];

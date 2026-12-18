@@ -20,15 +20,17 @@ Aplikasi web latihan mengetik 10 jari untuk keyboard laptop QWERTY US.
 - Teks latihan memakai Roboto Mono dari paket `@fontsource/roboto-mono` (tanpa Google Fonts, sesuai aturan tanpa pelacak).
 
 ## Struktur
-- `src/engine/`: mesin ketik murni (tanpa React): `typing.ts` (aksi), `metrics.ts` (WPM, akurasi, konsistensi), `keyboard.ts` (acara keyboard ke aksi), `layout.ts` (tampilan per karakter), `scoring.ts` (syarat lulus 90%, bintang), `practice.ts` (teks latihan dari tombol bermasalah).
+- `src/engine/`: mesin ketik murni (tanpa React): `typing.ts` (aksi), `metrics.ts` (WPM, akurasi, konsistensi), `keyboard.ts` (acara keyboard ke aksi), `layout.ts` (tampilan per karakter), `scoring.ts` (syarat lulus 90%, bintang), `practice.ts` (teks latihan dari tombol bermasalah: huruf, kapital, angka, simbol).
 - `src/keyboard/usLayout.ts`: keyboard QWERTY US, peta jari, dan pencarian tombol untuk karakter.
-- `src/store/`: `progress.ts` (bentuk data, simpan dan muat localStorage di kunci `morethantyping:progress`, catat hasil), `unlock.ts` (pelajaran terbuka dan saat ini), `stats.ts` (tombol bermasalah dari 20 sesi terakhir, tombol yang sudah dipelajari).
+- `src/store/`: `progress.ts` (bentuk data, simpan dan muat localStorage di kunci `morethantyping:progress`, catat hasil pelajaran, latihan tombol, dan Tes cepat), `unlock.ts` (pelajaran terbuka dan saat ini), `stats.ts` (tombol bermasalah dari 20 sesi terakhir, tombol yang sudah dipelajari).
 - `src/data/`: `curriculum.json` (materi, tambah pelajaran cukup di sini), `curriculum.ts`, `words.ts`. Tes kurikulum memeriksa tiap pelajaran hanya memakai tombol yang sudah dipelajari.
 - `src/components/`: `TypingArea`, `Keyboard`, `FingerGuide`, `ResultPanel`, `Stars`, `LineChart` (grafik SVG tanpa pustaka).
 - `src/screens/`: `Home`, `Intro`, `Lesson` (juga dipakai latihan tombol), `Result`, `Progress`, `Settings`. Navigasi dikelola state `route` di `App.tsx` (tanpa router).
+- `src/sound.ts` (suara ketik sintetis WebAudio), `src/useTypingFade.ts` (menu samping memudar saat mengetik lewat `body[data-typing]`).
 - Tema dipasang lewat `M3E.setTheme` (`src/theme.ts`); pilihannya juga disimpan di `progress.settings.theme`.
 
 ## Status tahapan
 - Tahap 1 (mesin ketik): selesai.
 - Tahap 2 (belajar dasar): selesai.
-- Tahap 3 (hasil dan progres): selesai, menunggu dicek. Rail berisi Beranda, Progres, Pengaturan; Tes cepat menyusul di tahap 4. Sesi latihan tombol dicatat dengan `lessonId` `latihan-tombol` dan tidak mengubah status pelajaran.
+- Tahap 3 (hasil dan progres): selesai. Sesi latihan tombol dicatat dengan `lessonId` `latihan-tombol` dan tidak mengubah status pelajaran.
+- Tahap 4 (lengkap): selesai, menunggu dicek. Pelajaran tahap 2 dan 3 (total 24), Tes cepat (rail: Beranda, Tes cepat, Progres, Pengaturan; sesi dicatat `lessonId` `tes-cepat` dengan `mode` dan `limit`, tidak mengubah status pelajaran), suara ketik, ukuran huruf (`--typing-size`), tampil atau sembunyikan keyboard, menu samping memudar saat mengetik. Pilihan terakhir Tes cepat belum disimpan antar kunjungan.

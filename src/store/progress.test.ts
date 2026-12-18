@@ -123,3 +123,22 @@ describe('latihan tombol', () => {
     expect(p.sessions[0].accuracy).toBe(95.5);
   });
 });
+
+describe('tes cepat', () => {
+  it('menambah riwayat dengan mode dan batas, tanpa mengubah pelajaran', async () => {
+    const { recordQuick, QUICK_ID } = await import('./progress');
+    const p = recordQuick(defaultProgress(), result(), 'time', 30, day);
+    expect(p.lessons).toEqual({});
+    expect(p.sessions[0]).toMatchObject({ lessonId: QUICK_ID, mode: 'time', limit: 30, wpm: 14 });
+  });
+
+  it('mode dan batas ikut tersimpan dan terbaca kembali, dan data rusak diabaikan', async () => {
+    const { recordQuick } = await import('./progress');
+    const p = recordQuick(defaultProgress(), result(), 'words', 25, day);
+    const back = parseProgress(JSON.stringify(p));
+    expect(back.sessions[0]).toMatchObject({ mode: 'words', limit: 25 });
+    const bad = JSON.parse(JSON.stringify(p));
+    bad.sessions[0].mode = 'lainnya';
+    expect(parseProgress(JSON.stringify(bad)).sessions[0].mode).toBeUndefined();
+  });
+});

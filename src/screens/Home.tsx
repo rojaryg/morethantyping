@@ -1,4 +1,4 @@
-import { lessonNumber, lessons, stageLessons, stages, type Lesson } from '../data/curriculum';
+import { lessonLabel, lessons, stageLessons, stages, type Lesson } from '../data/curriculum';
 import { Stars } from '../components/Stars';
 import { currentLesson, isUnlocked } from '../store/unlock';
 import type { Progress } from '../store/progress';
@@ -7,6 +7,7 @@ interface Props {
   progress: Progress;
   onStart: (lessonId: string) => void;
   onGuide: () => void;
+  onQuick: () => void;
 }
 
 function Icon({ name, className = '' }: { name: string; className?: string }) {
@@ -44,10 +45,9 @@ function LessonRow({ lesson, progress, current, onStart }: { lesson: Lesson; pro
 }
 
 /** Beranda: pelajaran saat ini dan daftar tahap. */
-export function Home({ progress, onStart, onGuide }: Props) {
+export function Home({ progress, onStart, onGuide, onQuick }: Props) {
   const current = currentLesson(progress);
-  const stage1 = stageLessons(1);
-  const last = stage1[stage1.length - 1];
+  const last = lessons[lessons.length - 1];
 
   return (
     <main className="page wide">
@@ -58,7 +58,7 @@ export function Home({ progress, onStart, onGuide }: Props) {
             <svg data-shape="SoftBoom"></svg>
             {current ? (
               <>
-                <div className="t-tm">Pelajaran {lessonNumber(current)} dari {stageLessons(current.stage).length}</div>
+                <div className="t-tm">{lessonLabel(current)} dari {stageLessons(current.stage).length}</div>
                 <div className="lesson-name emph">{current.title}</div>
                 <div className="t-bm">{stages.find((s) => s.id === current.stage)?.title}</div>
                 <div className="row hero-action">
@@ -71,16 +71,27 @@ export function Home({ progress, onStart, onGuide }: Props) {
             ) : (
               <>
                 <div className="t-tm">{lessons.length} dari {lessons.length} pelajaran lulus</div>
-                <div className="lesson-name emph">Tahap 1 selesai</div>
-                <div className="t-bm">Pelajaran tahap berikutnya belum tersedia. Kamu bisa mengulang ujian kapan saja.</div>
+                <div className="lesson-name emph">Semua pelajaran selesai</div>
+                <div className="t-bm">Kamu bisa mengulang ujian akhir atau menguji kecepatan lewat Tes cepat kapan saja.</div>
                 <div className="row hero-action">
                   <button type="button" className="btn sl filled" autoFocus onClick={() => onStart(last.id)}>
                     <Icon name="replay" className="ic20" />
-                    Ulangi ujian tahap 1
+                    Ulangi ujian akhir
                   </button>
                 </div>
               </>
             )}
+          </div>
+
+          <div className="card fill-c">
+            <div className="t-tm emph">Sudah lancar?</div>
+            <p className="t-bm muted">Uji kecepatan dengan kata acak, berdasarkan waktu atau jumlah kata. Tanpa keyboard di layar.</p>
+            <div className="row">
+              <button type="button" className="btn sl tonal" onClick={onQuick}>
+                <Icon name="bolt" className="ic20" />
+                Mulai tes cepat
+              </button>
+            </div>
           </div>
 
           <div className="card out-c">
@@ -101,23 +112,11 @@ export function Home({ progress, onStart, onGuide }: Props) {
             return (
               <section key={stage.id} className="col stage" aria-labelledby={`stage-${stage.id}`}>
                 <h2 className="t-ls emph" id={`stage-${stage.id}`}>{stage.title}</h2>
-                {items.length > 0 ? (
-                  <div className="list">
-                    {items.map((l) => (
-                      <LessonRow key={l.id} lesson={l} progress={progress} current={current?.id === l.id} onStart={onStart} />
-                    ))}
-                  </div>
-                ) : (
-                  <div className="list">
-                    <div className="li two" aria-label={`${stage.title}, terkunci`}>
-                      <Icon name="lock" />
-                      <span className="tx">
-                        <span>{stage.planned} pelajaran</span>
-                        <small>Segera hadir</small>
-                      </span>
-                    </div>
-                  </div>
-                )}
+                <div className="list">
+                  {items.map((l) => (
+                    <LessonRow key={l.id} lesson={l} progress={progress} current={current?.id === l.id} onStart={onStart} />
+                  ))}
+                </div>
               </section>
             );
           })}

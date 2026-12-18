@@ -5,7 +5,8 @@ import { LessonScreen } from './screens/Lesson';
 import { ResultScreen } from './screens/Result';
 import { ProgressScreen } from './screens/Progress';
 import { SettingsScreen } from './screens/Settings';
-import { drillWords, findLesson, lessonNumber, lessonText, nextLesson } from './data/curriculum';
+import { DEFAULT_QUICK, QuickScreen, type QuickConfig } from './screens/Quick';
+import { drillWords, findLesson, lessonLabel, lessonText, nextLesson } from './data/curriculum';
 import { WORDS } from './data/words';
 import { buildPractice } from './engine/practice';
 import { isPassed, starsFor } from './engine/scoring';
@@ -17,8 +18,10 @@ import {
   loadProgress,
   recordLesson,
   recordPractice,
+  recordQuick,
   saveProgress,
   type Progress,
+  type Settings,
   type ThemeSetting,
 } from './store/progress';
 import { learnedKeys } from './store/stats';
@@ -32,21 +35,24 @@ type Route =
   | { name: 'home' }
   | { name: 'progress' }
   | { name: 'settings' }
+  | { name: 'quick'; words?: string[]; run: number }
   | { name: 'intro' }
   | { name: 'lesson'; id: string; run: number }
   | { name: 'practice'; key: string; text: string; run: number }
   | { name: 'result'; kind: 'lesson'; id: string; result: Result; passed: boolean }
-  | { name: 'result'; kind: 'practice'; key: string; text: string; result: Result };
+  | { name: 'result'; kind: 'practice'; key: string; text: string; result: Result }
+  | { name: 'result'; kind: 'quick'; words: string[]; config: QuickConfig; result: Result };
 
 /** Layar dengan menu samping (rail). Latihan dan pengenalan memakai app bar sendiri. */
-function Rail({ route, go }: { route: Route['name']; go: (r: Route) => void }) {
+function Rail({ route, resultKind, go }: { route: Route['name']; resultKind?: string; go: (r: Route) => void }) {
   const items = [
-    { name: 'home' as const, label: 'Beranda', icon: 'home' },
-    { name: 'progress' as const, label: 'Progres', icon: 'analytics' },
-    { name: 'settings' as const, label: 'Pengaturan', icon: 'settings' },
+    { name: 'home' as const, label: 'Beranda', icon: 'home', iconOn: 'home-fill' },
+    { name: 'quick' as const, label: 'Tes cepat', icon: 'bolt', iconOn: 'bolt' },
+    { name: 'progress' as const, label: 'Progres', icon: 'analytics', iconOn: 'analytics-fill' },
+    { name: 'settings' as const, label: 'Pengaturan', icon: 'settings', iconOn: 'settings-fill' },
   ];
   // Layar hasil adalah bagian dari alur Beranda.
-  const active = route === 'result' ? 'home' : route;
+  const active = route === 'result' ? (resultKind === 'quick' ? 'quick' : 'home') : route;
   return (
     <nav className="appnav" aria-label="Utama">
       <div className="rail-brand t-tl emph" title="morethantyping" aria-hidden="true">mtt</div>
@@ -56,11 +62,11 @@ function Rail({ route, go }: { route: Route['name']; go: (r: Route) => void }) {
           type="button"
           className="nav-i"
           aria-current={active === it.name ? 'page' : undefined}
-          onClick={() => go({ name: it.name })}
+          onClick={() => go(it.name === 'quick' ? { name: 'quick', run: Date.now() } : { name: it.name })}
         >
           <span className="ind">
             <svg className="ic off" aria-hidden="true"><use href={`#i-${it.icon}`} /></svg>
-            <svg className="ic on" aria-hidden="true"><use href={`#i-${it.icon}-fill`} /></svg>
+            <svg className="ic on" aria-hidden="true"><use href={`#i-${it.iconOn}`} /></svg>
           </span>
           {it.label}
         </button>
@@ -72,6 +78,7 @@ function Rail({ route, go }: { route: Route['name']; go: (r: Route) => void }) {
 export default function App() {
   const [progress, setProgress] = useState<Progress>(() => loadProgress());
   const [route, setRoute] = useState<Route>({ name: 'home' });
+  const [quick, setQuick] = useState<QuickConfig>(DEFAULT_QUICK);
   const firstSave = useRef(true);
   const warned = useRef(false);
 
@@ -90,6 +97,11 @@ export default function App() {
     }
   }, [progress]);
 
+  // Ukuran huruf teks latihan (FR-7.4).
+  useEffect(() => {
+    document.documentElement.style.setProperty('--typing-size', `${progress.settings.fontSize}px`);
+  }, [progress.settings.fontSize]);
+
   const startLesson = useCallback(
     (id: string) => {
       if (!isUnlocked(progress, id)) return;
@@ -102,6 +114,10 @@ export default function App() {
     setProgress((p) => ({ ...p, introSeen: true }));
     const target = currentLesson(progress);
     setRoute(target ? { name: 'lesson', id: target.id, run: 0 } : { name: 'home' });
+  }
+
+  function setSetting(patch: Partial<Settings>) {
+    setProgress((p) => ({ ...p, settings: { ...p.settings, ...patch } }));
   }
 
   function setTheme(theme: ThemeSetting) {
@@ -133,6 +149,15 @@ export default function App() {
     setRoute({ name: 'result', kind: 'practice', key, text, result });
   }, []);
 
+  const finishQuick = useCallback(
+    (result: Result, words: string[]) => {
+      const date = new Date();
+      setProgress((p) => recordQuick(p, result, quick.mode, quick.limit, date));
+      setRoute({ name: 'result', kind: 'quick', words, config: quick, result });
+    },
+    [quick],
+  );
+
   function resetAll() {
     setProgress(defaultProgress());
     applyTheme('system');
@@ -143,7 +168,14 @@ export default function App() {
   let rail = true;
   switch (route.name) {
     case 'home':
-      screen = <Home progress={progress} onStart={startLesson} onGuide={() => setRoute({ name: 'intro' })} />;
+      screen = (
+        <Home
+          progress={progress}
+          onStart={startLesson}
+          onGuide={() => setRoute({ name: 'intro' })}
+          onQuick={() => setRoute({ name: 'quick', run: Date.now() })}
+        />
+      );
       break;
     case 'progress':
       screen = (
@@ -158,7 +190,19 @@ export default function App() {
       );
       break;
     case 'settings':
-      screen = <SettingsScreen settings={progress.settings} onTheme={setTheme} onReset={resetAll} />;
+      screen = <SettingsScreen settings={progress.settings} onTheme={setTheme} onSetting={setSetting} onReset={resetAll} />;
+      break;
+    case 'quick':
+      screen = (
+        <QuickScreen
+          key={route.run}
+          config={quick}
+          onConfig={setQuick}
+          words={route.words}
+          sound={progress.settings.sound}
+          onFinish={finishQuick}
+        />
+      );
       break;
     case 'intro':
       rail = false;
@@ -170,8 +214,10 @@ export default function App() {
       screen = lesson ? (
         <LessonScreen
           key={`${route.id}-${route.run}`}
-          title={`Pelajaran ${lessonNumber(lesson)}: ${lesson.title}`}
+          title={`${lessonLabel(lesson)}: ${lesson.title}`}
           text={lessonText(lesson)}
+          sound={progress.settings.sound}
+          showKeyboard={progress.settings.showKeyboard}
           onBack={() => setRoute({ name: 'home' })}
           onFinish={(result) => finishLesson(route.id, result)}
         />
@@ -185,6 +231,8 @@ export default function App() {
           key={`${route.key}-${route.run}`}
           title={`Latihan tombol ${charLabel(route.key)}`}
           text={route.text}
+          sound={progress.settings.sound}
+          showKeyboard={progress.settings.showKeyboard}
           onBack={() => setRoute({ name: 'progress' })}
           onFinish={(result) => finishPractice(route.key, route.text, result)}
         />
@@ -207,12 +255,28 @@ export default function App() {
         );
         break;
       }
+      if (route.kind === 'quick') {
+        const { words, config } = route;
+        const what = config.mode === 'time' ? `${config.limit} detik` : `${config.limit} kata`;
+        screen = (
+          <ResultScreen
+            title="Tes selesai"
+            subtitle={`Tes ${what}. Kecepatan dihitung dari kata yang diketik benar.`}
+            result={route.result}
+            canContinue
+            continueLabel="Tes baru"
+            onContinue={() => setRoute({ name: 'quick', run: Date.now() })}
+            onRetry={() => setRoute({ name: 'quick', words, run: Date.now() })}
+          />
+        );
+        break;
+      }
       const lesson = findLesson(route.id);
       const next = nextLesson(route.id);
-      const n = lesson ? lessonNumber(lesson) : 0;
+      const label = lesson ? lessonLabel(lesson) : '';
       screen = lesson ? (
         <ResultScreen
-          title={route.passed ? `Pelajaran ${n} lulus` : `Pelajaran ${n} belum lulus`}
+          title={route.passed ? `${label} lulus` : `${label} belum lulus`}
           subtitle={`Akurasimu ${formatAccuracy(route.result.accuracy)}%. Capai minimal 90% untuk lulus, kecepatan tidak dihitung.`}
           result={route.result}
           stars={route.passed ? starsFor(route.result.accuracy) : undefined}
@@ -230,7 +294,7 @@ export default function App() {
   return (
     <>
       <div className="app">
-        {rail && <Rail route={route.name} go={setRoute} />}
+        {rail && <Rail route={route.name} resultKind={route.name === 'result' ? route.kind : undefined} go={setRoute} />}
         {screen}
       </div>
       <div className="too-small" role="alert">
